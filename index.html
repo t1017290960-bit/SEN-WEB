@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>救世軍 — 發掘潛力多元發展計劃｜學生支援工作室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS 用於真實讀取及匯出 .xlsx / .xls / .csv 活頁簿 -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sa-red: #C8102E;
+      --sa-red-dark: #A00D24;
+      --sa-navy: #0B2240;
+      --sa-navy-light: #132E53;
+      --sa-gold: #D97706;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F6F7F9;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Excel 試算表儲存格樣式 */
+    .excel-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+    .excel-table th,
+    .excel-table td {
+      border-right: 1px solid #CBD5E1;
+      border-bottom: 1px solid #CBD5E1;
+      user-select: none;
+    }
+    .excel-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #F1F5F9;
+    }
+    .excel-row-header {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background-color: #F8FAFC;
+      color: #64748B;
+      font-size: 12px;
+      text-align: center;
+      width: 44px;
+      min-width: 44px;
+    }
+    .excel-cell {
+      height: 30px;
+      padding: 0 8px;
+      font-size: 13px;
+      background-color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: cell;
+      position: relative;
+      transition: background-color 0.08s ease;
+    }
+    .excel-cell.in-range {
+      background-color: #FEF2F2;
+    }
+    .excel-cell.active-cell {
+      outline: 2px solid #C8102E;
+      outline-offset: -2px;
+      background-color: #FFFFFF;
+      z-index: 4;
+    }
+    .excel-cell-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: #FFFFFF;
+      font-size: 13px;
+      padding: 0;
+      margin: 0;
+      color: #0F172A;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden select-none">
+
+  <!-- 手機版側邊欄遮罩 -->
+  <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+  <!-- 左側固定導覽列 (救世軍深海軍藍 #0B2240) -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[252px] shrink-0 bg-[#0B2240] text-white flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+    <div class="overflow-y-auto">
+      <!-- 頂部救世軍紅盾標誌與計劃標題 -->
+      <div class="px-4 py-4 border-b border-white/10 bg-[#081930] flex items-center gap-3">
+        <!-- 救世軍紅盾標誌 SVG -->
+        <div class="w-10 h-11 shrink-0 flex items-center justify-center drop-shadow">
+          <svg class="w-10 h-11" viewBox="0 0 64 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 6H58V35C58 51.5 45.5 62.5 32 67C18.5 62.5 6 51.5 6 35V6Z" fill="#C8102E" stroke="#FFFFFF" stroke-width="3"/>
+            <path d="M10 10H54V34.5C54 48.5 43.2 58 32 62C20.8 58 10 48.5 10 34.5V10Z" stroke="#FECACA" stroke-width="1" stroke-opacity="0.65"/>
+            <text x="32" y="29" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="Noto Sans TC, sans-serif">救世軍</text>
+            <line x1="17" y1="35" x2="47" y2="35" stroke="#FCD34D" stroke-width="1.5"/>
+            <text x="32" y="47" text-anchor="middle" fill="#FEF3C7" font-size="8.5" font-weight="700" letter-spacing="0.5" font-family="Inter, sans-serif">THE SALVATION</text>
+            <text x="32" y="55" text-anchor="middle" fill="#FEF3C7" font-size="8.5" font-weight="700" letter-spacing="0.8" font-family="Inter, sans-serif">ARMY</text>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-semibold text-amber-300 tracking-wide truncate">救世軍教育及發展部</div>
+          <div class="text-[13px] font-bold tracking-tight leading-snug text-white truncate">發掘潛力多元發展計劃</div>
+          <div class="text-[11px] text-slate-300 font-medium truncate">學生支援工作室</div>
+        </div>
+      </div>
+
+      <!-- 主導覽選單 -->
+      <nav id="sidebarNav" class="py-3 space-y-0.5 text-[13.5px]">
+        <!-- 由 JavaScript 動態渲染 -->
+      </nav>
+    </div>
+
+    <!-- 底部固定教師個人檔案卡 -->
+    <div class="p-3 border-t border-white/10 bg-[#081930]">
+      <div class="flex items-center gap-2.5 mb-2.5 px-1">
+        <div class="w-9 h-9 rounded-full bg-[#C8102E] text-white font-bold text-sm flex items-center justify-center shrink-0 ring-2 ring-white/25 shadow">
+          陳
+        </div>
+        <div class="min-w-0">
+          <div class="text-[13px] font-semibold text-white truncate">陳老師</div>
+          <div class="text-[11px] text-slate-300 truncate">特殊教育需要統籌主任 · 救世軍屬校</div>
+        </div>
+      </div>
+      <button onclick="showToast('已模擬安全登出程序（示範環境保持登入狀態）', 'info')" class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md bg-white/10 hover:bg-[#C8102E] text-slate-200 hover:text-white text-xs font-medium transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+        </svg>
+        <span>登出</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 右側主工作區 -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+    <!-- 救世軍頂部 4px 紅盾裝飾條 -->
+    <div class="h-1 bg-gradient-to-r from-[#C8102E] via-[#E11D48] to-[#0B2240] shrink-0"></div>
+
+    <!-- 頂部工具列 -->
+    <header class="h-13 bg-white border-b border-[#E5E7EB] px-4 lg:px-6 py-2 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100" aria-label="開啟選單">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+          </svg>
+        </button>
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#FEF2F2] text-[#C8102E] border border-[#FECACA] text-[11px] font-bold shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#C8102E]"></span>
+          救世軍港澳軍區 · 校本學生支援系統
+        </span>
+        <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 truncate">
+          <span class="font-semibold text-[#0B2240]" id="breadcrumbSection">學生名冊</span>
+          <span>/</span>
+          <span id="breadcrumbSub" class="truncate">全部資料及各項資料管理</span>
+        </div>
+      </div>
+
+      <!-- 右側控制項 -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- 快速開啟學生名冊 Excel 匯入視窗 CTA -->
+        <button onclick="openRosterExcelModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#C8102E] hover:bg-[#A00D24] text-white text-xs font-semibold shadow-xs transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+          </svg>
+          <span>匯入學生名冊 Excel</span>
+        </button>
+
+        <!-- 語言切換膠囊 繁 / EN -->
+        <div class="hidden sm:inline-flex rounded-md border border-slate-300 bg-slate-100 p-0.5 text-xs font-semibold">
+          <button id="langZhBtn" onclick="setLanguage('zh')" class="px-2 py-0.5 rounded bg-[#0B2240] text-white transition">繁</button>
+          <button id="langEnBtn" onclick="setLanguage('en')" class="px-2 py-0.5 rounded text-slate-600 hover:text-slate-900 transition">EN</button>
+        </div>
+
+        <!-- 示範環境標籤 -->
+        <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+          示範 (虛擬)
+        </span>
+
+        <!-- 學年選擇下拉選單 -->
+        <select id="academicYearSelect" onchange="handleYearChange(this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded-md px-2.5 py-1 text-[#0B2240] focus:outline-none focus:ring-2 focus:ring-[#C8102E] cursor-pointer">
+          <option value="2025/26">2025/26 學年</option>
+          <option value="2026/27" selected>2026/27 學年</option>
+          <option value="2027/28">2027/28 學年</option>
+        </select>
+
+        <!-- 通知按鈕 -->
+        <button onclick="toggleNotificationPopover()" class="relative p-1.5 rounded-md text-slate-500 hover:text-[#0B2240] hover:bg-slate-100 transition" title="系統通知">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
+          </svg>
+          <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#C8102E] ring-2 ring-white"></span>
+        </button>
+
+        <!-- 說明按鈕 (?) -->
+        <button onclick="toggleHelpModal(true)" class="w-6 h-6 rounded-full border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-bold flex items-center justify-center transition" title="操作說明">
+          ?
+        </button>
+      </div>
+    </header>
+
+    <!-- 通知下拉氣泡 -->
+    <div id="notifPopover" class="hidden fixed right-6 top-14 w-80 bg-white rounded-lg shadow-lg border border-slate-200 z-50 p-3 text-xs">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+        <span class="font-bold text-[#0B2240]">救世軍支援工作室通知 (2)</span>
+        <button onclick="toggleNotificationPopover(false)" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div class="space-y-2">
+        <div class="p-2 rounded bg-[#FEF2F2] border border-[#FECACA]">
+          <div class="font-semibold text-[#C8102E]">2026/27 學年 IEP 檢討會議提醒</div>
+          <div class="text-slate-600 mt-0.5">尚有 2 名第三層支援學生待完成跨專業會議紀錄歸檔。</div>
+        </div>
+        <div class="p-2 rounded bg-slate-50 border border-slate-100">
+          <div class="font-semibold text-[#0B2240]">Excel 名冊智能分項引擎已啟用</div>
+          <div class="text-slate-600 mt-0.5">上載 .xlsx 檔案時可自動分辨每位學生的「全部資料」及四大「各項資料」。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主內容捲動區 -->
+    <main class="flex-1 overflow-y-auto p-4 lg:p-6">
+      <div class="max-w-[1400px] mx-auto space-y-4">
+
+        <!-- ========================================================= -->
+        <!-- 視圖 1：學生名冊 (預設主畫面 — 含 Excel 匯入與全部/各項檢視) -->
+        <!-- ========================================================= -->
+        <section id="view-roster" class="space-y-4">
+          <!-- 頁面標題與主要按鈕列 -->
+          <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#C8102E] flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 class="text-lg sm:text-xl font-bold text-[#0B2240] tracking-tight">學生名冊（全部資料及各項資料總覽）</h1>
+                  <span class="px-2 py-0.5 rounded bg-[#0B2240] text-white text-[11px] font-semibold">2026/27 學年</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  支援上載 Excel (.xlsx / .xls / .csv) 自動解析每位學生的「全部資料」及「基本資料、SEN支援、活動治療、老師回饋」四大分項。
+                </p>
+              </div>
+            </div>
+
+            <!-- 操作按鈕群 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openRosterExcelModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-[#A00D24] text-white text-xs font-semibold shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                </svg>
+                <span>匯入學生名冊 Excel (.xlsx)</span>
+              </button>
+
+              <button onclick="downloadRichRosterTemplateXlsx()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                </svg>
+                <span>下載 Excel 範本 (.xlsx)</span>
+              </button>
+
+              <button onclick="exportCompleteRosterXlsx()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#0B2240]/30 bg-[#0B2240]/5 hover:bg-[#0B2240]/10 text-[#0B2240] text-xs font-semibold transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                </svg>
+                <span>匯出分頁名冊 (.xlsx)</span>
+              </button>
+
+              <button onclick="openAddSingleStudentModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                <span>+ 新增單一學生</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 統計摘要卡（救世軍紅盾 & 深藍指標卡） -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500">名冊學生總數</div>
+                <div id="statTotalStudents" class="text-2xl font-bold text-[#0B2240] mt-0.5">8</div>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-[#0B2240]/10 text-[#0B2240] flex items-center justify-center font-bold text-xs">全部</div>
+            </div>
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500">第三層支援 (IEP)</div>
+                <div id="statTier3Count" class="text-2xl font-bold text-[#C8102E] mt-0.5">2</div>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-[#FEF2F2] text-[#C8102E] border border-[#FECACA] flex items-center justify-center font-bold text-xs">重點</div>
+            </div>
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500">第二層小組/治療</div>
+                <div id="statTier2Count" class="text-2xl font-bold text-amber-600 mt-0.5">4</div>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-bold text-xs">小組</div>
+            </div>
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500">待補交家長同意書</div>
+                <div id="statPendingConsent" class="text-2xl font-bold text-slate-800 mt-0.5">1</div>
+              </div>
+              <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">跟進</div>
+            </div>
+          </div>
+
+          <!-- 「全部資料 vs 各項資料」維度切換工具列 + 搜尋篩選 -->
+          <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 space-y-3 shadow-2xs">
+            <!-- 分項切換 Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-[#0B2240] mr-1">資料檢視維度：</span>
+                <button onclick="setRosterDisplayMode('all')" id="rosterMode-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0B2240] text-white transition">
+                  全部資料總覽
+                </button>
+                <button onclick="setRosterDisplayMode('basic')" id="rosterMode-basic" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  ① 基本個人資料
+                </button>
+                <button onclick="setRosterDisplayMode('sen')" id="rosterMode-sen" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  ② SEN 類別與校本調適
+                </button>
+                <button onclick="setRosterDisplayMode('activity')" id="rosterMode-activity" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  ③ 參加活動及治療服務
+                </button>
+                <button onclick="setRosterDisplayMode('feedback')" id="rosterMode-feedback" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  ④ 老師回饋與跟進
+                </button>
+              </div>
+              <div class="text-[11px] text-slate-500">
+                點擊任一學生列的 <strong class="text-[#C8102E]">「全部資料檔案」</strong> 可檢視完整個人報告
+              </div>
+            </div>
+
+            <!-- 搜尋與篩選控制列 -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 min-w-[220px]">
+                <input id="rosterSearchInput" oninput="renderRosterTable()" type="text" placeholder="搜尋班別、學號、中文/英文姓名、SEN類別、活動或老師回饋..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C8102E]" />
+                <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                </svg>
+              </div>
+              <select id="rosterClassFilter" onchange="renderRosterTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+                <option value="ALL">全部班別</option>
+                <option value="1A">1A 班</option>
+                <option value="1B">1B 班</option>
+                <option value="2A">2A 班</option>
+                <option value="2C">2C 班</option>
+                <option value="3A">3A 班</option>
+                <option value="3B">3B 班</option>
+                <option value="4A">4A 班</option>
+                <option value="5B">5B 班</option>
+              </select>
+              <select id="rosterTierFilter" onchange="renderRosterTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+                <option value="ALL">所有支援層級</option>
+                <option value="第一層支援">第一層支援</option>
+                <option value="第二層支援">第二層支援</option>
+                <option value="第三層支援">第三層支援</option>
+              </select>
+              <select id="rosterConsentFilter" onchange="renderRosterTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+                <option value="ALL">家長同意狀態</option>
+                <option value="已簽署">已簽署</option>
+                <option value="待補交">待補交</option>
+              </select>
+              <div class="text-xs text-slate-500 ml-auto">
+                顯示 <strong id="rosterFilteredCount" class="text-[#0B2240]">0</strong> 名學生
+              </div>
+            </div>
+          </div>
+
+          <!-- 動態學生名冊表格容器 -->
+          <div class="bg-white rounded-xl border border-[#E5E7EB] overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead id="rosterDynamicHead" class="bg-[#0B2240] text-white font-semibold">
+                  <!-- 由 JS 依檢視維度動態生成 -->
+                </thead>
+                <tbody id="rosterTableBody" class="divide-y divide-slate-200">
+                  <!-- 由 JS 動態生成 -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 視圖 2：匯入現有資料 (類 Excel 線上試算表工作台)           -->
+        <!-- ========================================================= -->
+        <section id="view-import" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-bold text-[#0B2240] tracking-tight">匯入現有資料（線上試算表工作台）</h1>
+              <p class="text-xs text-slate-500 mt-0.5">可直接於表格貼上 Excel/Word 資料，或使用上方「匯入學生名冊 Excel」進行多欄位智能辨識。</p>
+            </div>
+            <button onclick="openRosterExcelModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#C8102E] border border-[#FECACA] text-xs font-semibold transition">
+              <span>開啟完整學生名冊 Excel 智能辨識器 →</span>
+            </button>
+          </div>
+
+          <!-- 暖黃色示範環境提示橫幅 -->
+          <div class="rounded-lg bg-amber-50 border border-amber-300 px-3.5 py-2.5 flex items-center gap-2.5 text-[13px] text-amber-900">
+            <svg class="w-4 h-4 text-amber-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"/>
+            </svg>
+            <span>在示範模式（虛擬）下為學生添加資料，請先輸入基本學生資料。</span>
+          </div>
+
+          <!-- 3 步驟水平進度指示器 -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-0.5">
+            <button id="stepBtn1" onclick="goToImportStep(1)" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#C8102E] text-white shadow-sm transition">
+              <span class="w-4 h-4 rounded-full bg-white text-[#C8102E] text-[11px] font-bold flex items-center justify-center">1</span>
+              <span>輸入資料</span>
+            </button>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+            </svg>
+            <button id="stepBtn2" onclick="goToImportStep(2)" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">
+              <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center">2</span>
+              <span>預覽及核對</span>
+            </button>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+            </svg>
+            <button id="stepBtn3" onclick="goToImportStep(3)" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">
+              <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center">3</span>
+              <span>完成</span>
+            </button>
+          </div>
+
+          <!-- 步驟 1 畫面 -->
+          <div id="importStep1Panel" class="space-y-4">
+            <!-- 3 張類別選擇卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <button id="catCard-basic" onclick="selectImportCategory('basic')" class="text-left p-3.5 rounded-xl border-2 border-[#C8102E] bg-[#FEF2F2] transition flex items-start gap-3 shadow-xs">
+                <div class="w-9 h-9 rounded-lg bg-[#C8102E] text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-[#0B2240]">學生基本資料</div>
+                  <div class="text-xs text-slate-600 mt-0.5">班別、學號、姓名、類別、支援層級、家長同意</div>
+                </div>
+              </button>
+
+              <button id="catCard-activity" onclick="selectImportCategory('activity')" class="text-left p-3.5 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#C8102E]/50 transition flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-[#0B2240]">參加的活動</div>
+                  <div class="text-xs text-slate-500 mt-0.5">課外活動、支援小組、專業治療、比賽服務</div>
+                </div>
+              </button>
+
+              <button id="catCard-feedback" onclick="selectImportCategory('feedback')" class="text-left p-3.5 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#C8102E]/50 transition flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-[#0B2240]">老師回饋</div>
+                  <div class="text-xs text-slate-500 mt-0.5">課堂觀察、需要關注事項、校本調適跟進</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- 上載活頁簿卡片 -->
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 space-y-3 shadow-2xs">
+              <p class="text-[13px] text-slate-600 leading-relaxed">
+                上載 Excel 活頁簿，或在下面的表格直接輸入。表格的用法與 Excel 相同，亦可由 Excel / Word 選取表格後複製貼上；貼上的第一列如是標題，會按標題對應。
+              </p>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="downloadRichRosterTemplateXlsx()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                  <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                  </svg>
+                  <span>下載範本 (Excel .xlsx)</span>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <input type="file" id="gridExcelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleGridExcelUpload(event)" />
+                  <button onclick="document.getElementById('gridExcelFileInput').click()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#C8102E] hover:bg-[#A00D24] text-white text-xs font-semibold shadow-xs transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                    </svg>
+                    <span>上載 Excel 檔 (.xlsx)</span>
+                  </button>
+
+                  <span class="text-xs text-slate-500">上載後直接預覽；不經下面的表格</span>
+
+                  <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
+                    已載入 <strong id="loadedFileName">救世軍學生支援工作室_demo環境_可用資料.xlsx</strong>
+                  </span>
+
+                  <div class="flex items-center gap-1.5">
+                    <label for="worksheetSelect" class="text-xs font-medium text-slate-600">工作表：</label>
+                    <select id="worksheetSelect" onchange="handleWorksheetChange(this.value)" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#C8102E]">
+                      <option value="basic">學生基本資料 (8行)</option>
+                      <option value="activity">參加的活動 (6行)</option>
+                      <option value="feedback">老師回饋 (5行)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button id="toggleRefBtn" onclick="toggleSenReferencePanel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-[#0B2240] transition">
+                  <span id="toggleRefBtnText">顯示類別及支援層級</span>
+                </button>
+              </div>
+
+              <!-- 可摺疊：特殊教育需要類別及三層支援架構參考 -->
+              <div id="senReferencePanel" class="hidden pt-3 border-t border-slate-200">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 bg-slate-50 rounded-lg p-3.5 border border-slate-200 text-xs">
+                  <div>
+                    <div class="font-bold text-[#0B2240] mb-2">香港學校常見 SEN 類別代碼參考</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+                      <div class="bg-white p-2 rounded border border-slate-200"><strong class="text-[#C8102E]">讀寫障礙 (SpLD)</strong>：特殊學習困難</div>
+                      <div class="bg-white p-2 rounded border border-slate-200"><strong class="text-[#C8102E]">AD/HD</strong>：注意力不足 / 過度活躍症</div>
+                      <div class="bg-white p-2 rounded border border-slate-200"><strong class="text-[#C8102E]">自閉症譜系 (ASD)</strong>：社交溝通及行為</div>
+                      <div class="bg-white p-2 rounded border border-slate-200"><strong class="text-[#C8102E]">言語障礙 (SLI)</strong>：語言表達及理解</div>
+                      <div class="bg-white p-2 rounded border border-slate-200 sm:col-span-2"><strong class="text-emerald-700">多元潛能 / 資優 (Gifted)</strong>：跨學科潛能及領導力</div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="font-bold text-[#0B2240] mb-2">救世軍屬校「全校參與模式」三層支援架構</div>
+                    <div class="space-y-1.5 text-slate-700">
+                      <div class="bg-white p-2 rounded border border-slate-200">
+                        <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold mr-1">第一層支援</span>
+                        優化課堂教學，透過多元教學策略照顧課室內不同學習需要。
+                      </div>
+                      <div class="bg-white p-2 rounded border border-slate-200">
+                        <span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold mr-1">第二層支援</span>
+                        為有持續學習或社交困難的學生提供抽離式小組訓練及輔導。
+                      </div>
+                      <div class="bg-white p-2 rounded border border-slate-200">
+                        <span class="inline-block px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#C8102E] font-bold mr-1">第三層支援</span>
+                        為需要個別化加強支援的學生訂立「個別學習計劃 (IEP)」。
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 試算表輸入區塊 -->
+            <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 space-y-3 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <h2 class="text-sm font-bold text-[#0B2240]">表格輸入</h2>
+                  <span class="text-xs text-slate-500">
+                    選一格直接打字；方向鍵移動，Enter 往下，Tab 往右；可拖曳選取多格，Ctrl+C 複製，Ctrl+V 貼上，Delete 清除，Ctrl+Z 復原。
+                  </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="loadDemoWorkbookIntoGrid()" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                    填入示範資料
+                  </button>
+                  <button onclick="addMoreRows(5)" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                    + 新增 5 列
+                  </button>
+                  <button onclick="clearGridData()" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-rose-50 hover:text-[#C8102E] text-xs font-medium text-slate-700 transition">
+                    清空表格
+                  </button>
+                  <button onclick="goToImportStep(2)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#C8102E] hover:bg-[#A00D24] text-white text-xs font-semibold shadow-xs transition">
+                    <span>下一步：預覽及核對</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="spreadsheetWrapper" tabindex="0" class="border border-slate-300 rounded-lg overflow-auto max-h-[410px] bg-white focus:outline-none focus:ring-2 focus:ring-[#C8102E]/40">
+                <table id="excelGridTable" class="excel-table w-full"></table>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 pt-0.5">
+                <div id="gridSelectionStatus">目前選取儲存格：A2（資料第 1 列，班別）</div>
+                <div id="gridFilledCount">已填寫資料列數：0 列</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 步驟 2 畫面 -->
+          <div id="importStep2Panel" class="hidden bg-white rounded-xl border border-[#E5E7EB] p-5 space-y-4 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+              <div>
+                <h2 class="text-base font-bold text-[#0B2240]">預覽及核對匯入資料</h2>
+                <p class="text-xs text-slate-500 mt-0.5">系統已自動檢查必填欄位及資料格式。</p>
+              </div>
+              <div id="validationSummaryBadges" class="flex items-center gap-2 text-xs"></div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead id="previewTableHead" class="bg-[#0B2240] text-white font-semibold"></thead>
+                <tbody id="previewTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <button onclick="goToImportStep(1)" class="px-4 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                ← 返回修改表格
+              </button>
+              <button onclick="confirmAndExecuteGridImport()" class="px-5 py-2 rounded-md bg-[#C8102E] hover:bg-[#A00D24] text-white text-xs font-semibold shadow-xs transition">
+                確認並匯入至學生名冊 ✓
+              </button>
+            </div>
+          </div>
+
+          <!-- 步驟 3 畫面 -->
+          <div id="importStep3Panel" class="hidden bg-white rounded-xl border border-[#E5E7EB] p-8 text-center space-y-4 shadow-2xs">
+            <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-[#0B2240]">資料匯入完成！</h2>
+              <p id="importCompleteSummaryText" class="text-sm text-slate-600 mt-1">已成功更新救世軍學生支援工作室資料庫。</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button onclick="switchMainView('roster')" class="px-4 py-2 rounded-md bg-[#0B2240] hover:bg-[#132E53] text-white text-xs font-semibold transition">
+                前往「學生名冊」檢視全部及各項資料
+              </button>
+              <button onclick="resetImportWizard()" class="px-4 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                繼續匯入其他工作表
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 視圖 3：今日工作 (Today's Tasks)                          -->
+        <!-- ========================================================= -->
+        <section id="view-today" class="hidden space-y-4">
+          <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-[#0B2240]">今日工作</h1>
+              <p class="text-xs text-slate-500 mt-0.5">陳老師（特殊教育需要統籌主任 · 救世軍屬校支援組）— 2026 年 12 月 9 日</p>
+            </div>
+            <button onclick="switchMainView('roster')" class="px-3.5 py-2 rounded-lg bg-[#C8102E] text-white text-xs font-semibold hover:bg-[#A00D24] transition">
+              管理學生名冊 →
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-[#E5E7EB] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-[#0B2240]">救世軍校本支援每日待辦跟進</h2>
+              <span class="text-xs text-slate-500">點擊項目可切換完成狀態</span>
+            </div>
+            <div id="todayTasksList" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 視圖 4：其他機構模組預覽橫幅                              -->
+        <!-- ========================================================= -->
+        <section id="view-placeholder" class="hidden space-y-4">
+          <div class="bg-white rounded-xl border border-[#E5E7EB] p-8 text-center space-y-3">
+            <div class="inline-flex items-center px-3 py-1 rounded-full bg-[#FEF2F2] text-[#C8102E] text-xs font-semibold border border-[#FECACA]">
+              救世軍學生支援工作室 · 示範環境模組
+            </div>
+            <h2 id="placeholderModuleTitle" class="text-lg font-bold text-[#0B2240]">模組名稱</h2>
+            <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+              此模組已與「學生名冊（全部資料及各項資料）」資料庫連動。您可先透過「學生名冊」或「匯入學生名冊 Excel」匯入及檢視學生完整檔案。
+            </p>
+            <div class="pt-2">
+              <button onclick="switchMainView('roster')" class="px-4 py-2 rounded-md bg-[#0B2240] hover:bg-[#132E53] text-white text-xs font-semibold transition">
+                前往「學生名冊」
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 核心功能彈窗：學生名冊 Excel 智能匯入（分辨每位學生「全部資料」及「各項資料」） -->
+  <!-- ========================================================================= -->
+  <div id="rosterExcelModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- 彈窗頂部（救世軍紅盾 + 深海軍藍標題列） -->
+      <div class="bg-[#0B2240] text-white px-5 py-3.5 flex items-center justify-between shrink-0 border-b-2 border-[#C8102E]">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-[#C8102E] text-white font-bold text-xs flex items-center justify-center border border-white/30">
+            Excel
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">匯入學生名冊 Excel — 智能分辨每位學生「全部資料」及「各項資料」</h3>
+            <p class="text-[11px] text-slate-300">支援單工作表或多工作表 .xlsx / .xls / .csv，自動按學生歸納完整檔案與四大分項</p>
+          </div>
+        </div>
+        <button onclick="closeRosterExcelModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#C8102E] text-white flex items-center justify-center text-sm transition">✕</button>
+      </div>
+
+      <!-- 彈窗內容捲動區 -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F6F7F9]">
+        <!-- 步驟 A：上載區（未載入檔案時強調顯示，載入後可重新上載） -->
+        <div id="excelDropzone"
+             ondragover="event.preventDefault(); this.classList.add('border-[#C8102E]', 'bg-[#FEF2F2]');"
+             ondragleave="this.classList.remove('border-[#C8102E]', 'bg-[#FEF2F2]');"
+             ondrop="handleModalExcelDrop(event)"
+             class="bg-white rounded-xl border-2 border-dashed border-slate-300 p-5 text-center transition">
+          <input type="file" id="modalExcelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleModalExcelFileSelect(event)" />
+          <div class="max-w-xl mx-auto space-y-2.5">
+            <div class="w-11 h-11 rounded-full bg-[#FEF2F2] text-[#C8102E] border border-[#FECACA] flex items-center justify-center mx-auto">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+              </svg>
+            </div>
+            <div class="text-sm font-bold text-[#0B2240]">拖放學生名冊 Excel 檔案至此處，或點擊下方按鈕選取檔案</div>
+            <p class="text-xs text-slate-500">
+              系統會自動掃描工作表（支援同一個 Excel 內包含多張分頁或單一總表），按「班別 + 學號 / 姓名」合併同一位學生的全部資料，並拆解為 4 大分項資料。
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button onclick="document.getElementById('modalExcelFileInput').click()" class="px-4 py-2 rounded-lg bg-[#C8102E] hover:bg-[#A00D24] text-white text-xs font-semibold shadow-xs transition">
+                選擇本機 Excel 檔案 (.xlsx / .xls / .csv)
+              </button>
+              <button onclick="simulateSampleExcelParse()" class="px-4 py-2 rounded-lg bg-[#0B2240] hover:bg-[#132E53] text-white text-xs font-semibold shadow-xs transition">
+                一鍵載入示範 Excel 檔案解析（體驗效果）
+              </button>
+              <button onclick="downloadRichRosterTemplateXlsx()" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                下載標準 Excel 範本 (.xlsx)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 步驟 B：解析結果與「全部資料 vs 各項資料」核對面板 -->
+        <div id="excelParseResultSection" class="hidden space-y-4">
+          <!-- 解析摘要指標卡 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-[11px] text-slate-500">來源 Excel 檔案</div>
+              <div id="parsedFileTitle" class="text-xs font-bold text-[#0B2240] truncate mt-1">學生名冊.xlsx</div>
+              <div id="parsedSheetsBadge" class="text-[11px] text-emerald-700 mt-0.5">已讀取 1 個工作表</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-[11px] text-slate-500">辨識學生總人數</div>
+              <div id="parsedStudentCount" class="text-xl font-bold text-[#C8102E] mt-0.5">0 人</div>
+              <div class="text-[11px] text-slate-500">已自動去重並歸納個人全檔</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-[11px] text-slate-500">識別 Excel 欄位總數</div>
+              <div id="parsedColumnCount" class="text-xl font-bold text-[#0B2240] mt-0.5">0 欄</div>
+              <div class="text-[11px] text-slate-500">已自動分類至 4 大資料分項</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-[11px] text-slate-500">匯入合併模式</div>
+              <select id="importMergeStrategy" class="mt-1 w-full text-xs font-semibold border border-slate-300 rounded px-2 py-1 text-[#0B2240]">
+                <option value="merge">智能合併（同班別學號更新，新學生新增）</option>
+                <option value="replace">覆蓋現有示範名冊</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 「全部資料」vs「各項資料」切換導覽列 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setModalPreviewTab('complete')" id="modalTab-complete" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#C8102E] text-white transition">
+                模式 A：每位學生「全部資料」完整檔案
+              </button>
+              <button onclick="setModalPreviewTab('item-basic')" id="modalTab-item-basic" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                分項① 基本資料
+              </button>
+              <button onclick="setModalPreviewTab('item-sen')" id="modalTab-item-sen" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                分項② SEN與校本調適
+              </button>
+              <button onclick="setModalPreviewTab('item-activity')" id="modalTab-item-activity" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                分項③ 活動及治療服務
+              </button>
+              <button onclick="setModalPreviewTab('item-feedback')" id="modalTab-item-feedback" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                分項④ 老師回饋與自訂欄
+              </button>
+              <button onclick="setModalPreviewTab('mapping')" id="modalTab-mapping" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                欄位辨識對照表
+              </button>
+            </div>
+          </div>
+
+          <!-- 動態渲染區：全部資料卡片列表 或 各項資料明細表 -->
+          <div id="modalPreviewContentArea" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- 彈窗底部操作列 -->
+      <div class="bg-white border-t border-slate-200 px-5 py-3 flex items-center justify-between shrink-0">
+        <button onclick="closeRosterExcelModal()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+          取消關閉
+        </button>
+        <div class="flex items-center gap-3">
+          <span id="modalReadyHint" class="text-xs text-slate-500">請先上載 Excel 檔案或點擊一鍵解析示範檔案</span>
+          <button id="executeRosterImportBtn" disabled onclick="commitParsedExcelToRoster()" class="px-5 py-2 rounded-lg bg-[#C8102E] disabled:bg-slate-300 hover:bg-[#A00D24] text-white text-xs font-bold shadow-xs transition">
+            確認匯入至學生名冊 ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 右側滑出抽屜：單一學生「全部資料及各項資料」完整個人檔案                  -->
+  <!-- ========================================================================= -->
+  <div id="studentDossierDrawer" class="hidden fixed inset-0 z-50 flex justify-end">
+    <div onclick="closeStudentDossier()" class="fixed inset-0 bg-slate-900/50"></div>
+    <div class="relative z-10 w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col border-l-4 border-[#C8102E]">
+      <!-- 抽屜頂部 -->
+      <div class="bg-[#0B2240] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div id="dossierAvatar" class="w-11 h-11 rounded-full bg-[#C8102E] text-white font-bold text-base flex items-center justify-center border-2 border-white/30">
+            陳
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="dossierStudentName" class="text-base font-bold">陳子朗</h3>
+              <span id="dossierClassBadge" class="px-2 py-0.5 rounded bg-white/15 text-xs font-semibold">1A (03)</span>
+              <span id="dossierTierBadge" class="px-2 py-0.5 rounded bg-[#C8102E] text-white text-xs font-semibold">第三層支援</span>
+            </div>
+            <p id="dossierStudentSub" class="text-xs text-slate-300 mt-0.5">CHAN Tsz Long · 救世軍屬校學生支援個人檔案</p>
+          </div>
+        </div>
+        <button onclick="closeStudentDossier()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#C8102E] text-white flex items-center justify-center text-sm transition">✕</button>
+      </div>
+
+      <!-- 抽屜內分頁切換（全部資料 vs 4 大各項資料） -->
+      <div class="bg-slate-50 border-b border-slate-200 px-5 py-2.5 flex flex-wrap items-center gap-1.5 shrink-0">
+        <button onclick="setDossierTab('all')" id="dossierTab-all" class="px-3 py-1 rounded-md text-xs font-bold bg-[#C8102E] text-white">全部資料一覽</button>
+        <button onclick="setDossierTab('basic')" id="dossierTab-basic" class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-slate-700 border border-slate-200">① 基本個人資料</button>
+        <button onclick="setDossierTab('sen')" id="dossierTab-sen" class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-slate-700 border border-slate-200">② SEN及校本調適</button>
+        <button onclick="setDossierTab('activity')" id="dossierTab-activity" class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-slate-700 border border-slate-200">③ 活動及治療</button>
+        <button onclick="setDossierTab('feedback')" id="dossierTab-feedback" class="px-3 py-1 rounded-md text-xs font-semibold bg-white text-slate-700 border border-slate-200">④ 老師回饋</button>
+      </div>
+
+      <!-- 抽屜內容區 -->
+      <div id="dossierBodyContent" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs"></div>
+
+      <!-- 抽屜底部 -->
+      <div class="border-t border-slate-200 px-5 py-3 bg-slate-50 flex items-center justify-between shrink-0">
+        <button onclick="exportSingleStudentXlsx()" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-[#0B2240] transition">
+          匯出此學生個人 Excel 檔案 (.xlsx)
+        </button>
+        <button onclick="closeStudentDossier()" class="px-4 py-1.5 rounded-lg bg-[#0B2240] text-white text-xs font-semibold">
+          關閉檔案
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增單一學生簡易彈窗 -->
+  <div id="addStudentModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-bold text-[#0B2240]">新增單一學生資料</h3>
+        <button onclick="closeAddSingleStudentModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">班別 *</label>
+          <input id="newStuClass" type="text" placeholder="例如：2A" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">學號 *</label>
+          <input id="newStuNo" type="text" placeholder="例如：09" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">中文姓名 *</label>
+          <input id="newStuNameZh" type="text" placeholder="例如：黃子晴" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">英文姓名</label>
+          <input id="newStuNameEn" type="text" placeholder="WONG Tsz Ching" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">SEN 類別</label>
+          <input id="newStuSen" type="text" placeholder="讀寫障礙 (SpLD)" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">支援層級</label>
+          <select id="newStuTier" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
+            <option value="第一層支援">第一層支援</option>
+            <option value="第二層支援" selected>第二層支援</option>
+            <option value="第三層支援">第三層支援</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block font-semibold text-slate-700 mb-1">參加活動 / 治療服務</label>
+          <input id="newStuActivities" type="text" placeholder="例如：讀寫策略小組、校本言語治療" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+        <div class="col-span-2">
+          <label class="block font-semibold text-slate-700 mb-1">老師回饋 / 關注事項</label>
+          <input id="newStuFeedback" type="text" placeholder="例如：課堂專注力提升，建議提供重點筆記" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAddSingleStudentModal()" class="px-3.5 py-1.5 rounded border border-slate-300 text-xs font-semibold">取消</button>
+        <button onclick="saveSingleNewStudent()" class="px-4 py-1.5 rounded bg-[#C8102E] text-white text-xs font-semibold">儲存學生資料</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作說明彈窗 -->
+  <div id="helpModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-bold text-[#0B2240]">救世軍學生支援工作室 — 操作指引</h3>
+        <button onclick="toggleHelpModal(false)" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+        <p>• <strong>學生名冊 Excel 智能辨識</strong>：點擊頂部紅色「匯入學生名冊 Excel」按鈕，可上載包含學生基本資料、SEN 類別、校本調適、活動治療及老師回饋的 <code>.xlsx</code> 檔案，系統會自動為每位學生歸納「全部資料」並拆分為四大「各項資料」。</p>
+        <p>• <strong>分項檢視與個人檔案</strong>：在「學生名冊」上方可切換檢視不同資料分項，點擊任一學生的「全部資料檔案」可開啟完整報告並獨立匯出 Excel。</p>
+        <p>• <strong>線上試算表快捷鍵</strong>：在「匯入資料」工作台支援方向鍵移動、<code>Ctrl+C</code> 複製、<code>Ctrl+V</code> 貼上及 <code>Ctrl+Z</code> 復原。</p>
+      </div>
+      <div class="pt-2 text-right">
+        <button onclick="toggleHelpModal(false)" class="px-4 py-1.5 rounded-md bg-[#0B2240] text-white text-xs font-semibold">明白</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部浮動通知 Toast -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 救世軍導覽選單與預設豐富學生資料庫（含全部資料與四大分項）
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'today', zh: '今日工作', en: "Today's Tasks", icon: 'M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z' },
+      { id: 'roster', zh: '學生名冊', en: 'Student Roster', icon: 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z' },
+      { id: 'activities', zh: '活動及服務', en: 'Activities & Services', icon: 'M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25' },
+      { id: 'progress', zh: '工作進度', en: 'Work Progress', icon: 'M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+      { id: 'import', zh: '匯入資料', en: 'Import Data', icon: 'M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5' },
+      { id: 'octopus', zh: '八達通服務', en: 'Octopus Service', icon: 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z' },
+      { id: 'budget', zh: '財政預算及報告', en: 'Budget & Reports', icon: 'M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+      { id: 'resources', zh: '服務及資源', en: 'Services & Resources', icon: 'M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z' },
+      { id: 'logs', zh: '操作記錄', en: 'Audit Log', icon: 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z' }
+    ];
+
+    // 學生名冊主資料庫（每位學生均包含「全部資料」與 4 大「各項資料」結構）
+    let studentRosterDB = [
+      {
+        id: '1A-03',
+        basic: { class: '1A', studentNo: '03', nameZh: '陳子朗', nameEn: 'CHAN Tsz Long', gender: '男', dob: '2014-05-12', parentName: '陳大文先生', parentPhone: '9123 4567' },
+        sen: { senTypes: ['讀寫障礙 (SpLD)', 'AD/HD'], tier: '第三層支援', consent: '已簽署', accommodations: '考試加時25%、放大字體試卷、前排靠近教師座位' },
+        activity: { activities: ['STEAM 創科積木班'], supportGroups: ['中文讀寫策略小組', '執行功能訓練小組'], therapies: ['校本職業治療'], awards: '進步之星嘉許狀' },
+        feedback: { teacherFeedback: '口頭表達流暢且富創意，分段默書後信心明顯提升。', focusNotes: '抄寫黑板筆記速度較慢，需提供預印重點筆記。', followUpStatus: '已訂立 IEP 並每雙週跟進' },
+        extraFields: { '社工跟進': '救世軍校本駐校社工李姑娘' }
+      },
+      {
+        id: '1B-11',
+        basic: { class: '1B', studentNo: '11', nameZh: '林芷晴', nameEn: 'LAM Tsz Ching', gender: '女', dob: '2014-08-23', parentName: '林太', parentPhone: '9876 5432' },
+        sen: { senTypes: ['多元潛能 / 資優 (Gifted)'], tier: '第一層支援', consent: '已簽署', accommodations: '跨學科高階思維延伸任務、獨立專題研習導修' },
+        activity: { activities: ['英文辯論隊', '校園小記者'], supportGroups: ['資優領袖培育計劃'], therapies: ['無需治療服務'], awards: '全港小學英語演講比賽優異獎' },
+        feedback: { teacherFeedback: '邏輯分析與領導才能突出，樂於協助同儕解難。', focusNotes: '鼓勵參與校外 STEAM 創科比賽。', followUpStatus: '已推薦參加救世軍青年領袖營' },
+        extraFields: { '潛能領域': '語言及邏輯推理' }
+      },
+      {
+        id: '2A-07',
+        basic: { class: '2A', studentNo: '07', nameZh: '黃俊傑', nameEn: 'WONG Chun Kit', gender: '男', dob: '2013-11-04', parentName: '黃先生', parentPhone: '6234 8890' },
+        sen: { senTypes: ['AD/HD'], tier: '第二層支援', consent: '已簽署', accommodations: '短時段分段任務提示、允許使用減壓握筆器' },
+        activity: { activities: ['田徑校隊'], supportGroups: ['專注力及自我管理小組'], therapies: ['校本教育心理學家諮詢'], awards: '陸運會 100 米季軍' },
+        feedback: { teacherFeedback: '運動表現極佳，運用時間管理清單後欠交功課次數減少一半。', focusNotes: '轉換課堂時需給予清晰指令提示。', followUpStatus: '持續觀察中' },
+        extraFields: {}
+      },
+      {
+        id: '2C-15',
+        basic: { class: '2C', studentNo: '15', nameZh: '張嘉欣', nameEn: 'CHEUNG Ka Yan', gender: '女', dob: '2013-02-19', parentName: '張陳女士', parentPhone: '9345 1122' },
+        sen: { senTypes: ['言語障礙 (SLI)'], tier: '第二層支援', consent: '待補交', accommodations: '口試延長作答思考時間、視覺圖像輔助卡' },
+        activity: { activities: ['視覺藝術學會'], supportGroups: ['語言表達與故事組織小組'], therapies: ['校本言語治療服務'], awards: '校際繪畫比賽嘉許獎' },
+        feedback: { teacherFeedback: '繪畫觀察力細膩，小組內願意嘗試用完整句子分享作品。', focusNotes: '待家長簽回下學期言語治療同意書。', followUpStatus: '班主任已致電家長跟進' },
+        extraFields: {}
+      },
+      {
+        id: '3A-02',
+        basic: { class: '3A', studentNo: '02', nameZh: '李浩然', nameEn: 'LEE Ho Yin', gender: '男', dob: '2012-09-30', parentName: '李先生', parentPhone: '6789 3344' },
+        sen: { senTypes: ['自閉症譜系 (ASD)'], tier: '第三層支援', consent: '已簽署', accommodations: '每日視覺化時間表、安靜冷靜角支援、特別室應考' },
+        activity: { activities: ['機械人編程隊'], supportGroups: ['社交故事及情緒調節小組'], therapies: ['校本言語治療', '臨床心理支援'], awards: '青少年編程挑戰賽銀獎' },
+        feedback: { teacherFeedback: '對編程及數理規則有高度專注力，小組輪流發言技巧顯著進步。', focusNotes: '學校大型活動前需預先預告流程變動。', followUpStatus: 'IEP 團隊定期覆檢' },
+        extraFields: { '視覺提示支援': '已配置個人桌面流程卡' }
+      },
+      {
+        id: '3B-19',
+        basic: { class: '3B', studentNo: '19', nameZh: '吳曉彤', nameEn: 'NG Hiu Tung', gender: '女', dob: '2012-07-15', parentName: '吳太', parentPhone: '9555 7788' },
+        sen: { senTypes: ['讀寫障礙 (SpLD)'], tier: '第二層支援', consent: '已簽署', accommodations: '語音讀屏輔助工具、默書減量調適' },
+        activity: { activities: ['合唱團', '公益少年團'], supportGroups: ['英文拼音及閱讀理解小組'], therapies: ['無需治療服務'], awards: '社區義工服務銅章' },
+        feedback: { teacherFeedback: '音樂感強，熱心參與救世軍社區探訪義工服務。', focusNotes: '加強英文多音節詞彙拆解訓練。', followUpStatus: '進度理想' },
+        extraFields: {}
+      },
+      {
+        id: '4A-08',
+        basic: { class: '4A', studentNo: '08', nameZh: '劉梓軒', nameEn: 'LAU Tsz Hin', gender: '男', dob: '2011-12-08', parentName: '劉先生', parentPhone: '9012 6677' },
+        sen: { senTypes: ['情緒及行為問題 (EBD)'], tier: '第二層支援', consent: '已簽署', accommodations: '正向行為獎勵計劃、導師定期個別傾談' },
+        activity: { activities: ['籃球校隊'], supportGroups: ['正向情緒與抗逆力工作坊'], therapies: ['救世軍駐校社工個別輔導'], awards: '體育精神獎' },
+        feedback: { teacherFeedback: '擔任籃球隊副隊長後責任感大增，能冷靜處理球場衝突。', focusNotes: '保持每週一次導師讚賞回饋。', followUpStatus: '穩定進步' },
+        extraFields: {}
+      },
+      {
+        id: '5B-12',
+        basic: { class: '5B', studentNo: '12', nameZh: '周詩雅', nameEn: 'CHOW Sze Nga', gender: '女', dob: '2010-04-27', parentName: '周女士', parentPhone: '6111 2233' },
+        sen: { senTypes: ['多元潛能 / 資優 (Gifted)'], tier: '第一層支援', consent: '已簽署', accommodations: '高年級領袖培訓、跨校科學研習推薦' },
+        activity: { activities: ['學生會幹事', '科學學會'], supportGroups: ['救世軍少年領袖發展計劃'], therapies: ['無需治療服務'], awards: '傑出學生領袖獎' },
+        feedback: { teacherFeedback: '具高度同理心與組織能力，主動協助低年級有需要同學適應校園。', focusNotes: '推薦參與聯校多元潛能匯展。', followUpStatus: '已完成推薦' },
+        extraFields: {}
+      }
+    ];
+
+    // 線上試算表工作台設定（保留原有功能）
+    const CATEGORY_CONFIGS = {
+      basic: {
+        title: '學生基本資料',
+        columns: ['班別', '學號', '中文姓名', '英文姓名', '性別', '出生日期', 'SEN 類別', '支援層級', '家長同意'],
+        colWidths: [72, 72, 98, 138, 66, 108, 138, 108, 92],
+        requiredCols: [0, 1, 2],
+        demoRows: [
+          ['1A', '03', '陳子朗', 'CHAN Tsz Long', '男', '2014-05-12', '讀寫障礙 (SpLD)', '第三層支援', '已簽署'],
+          ['1B', '11', '林芷晴', 'LAM Tsz Ching', '女', '2014-08-23', '多元潛能 / 資優 (Gifted)', '第一層支援', '已簽署'],
+          ['2A', '07', '黃俊傑', 'WONG Chun Kit', '男', '2013-11-04', 'AD/HD', '第二層支援', '已簽署'],
+          ['2C', '15', '張嘉欣', 'CHEUNG Ka Yan', '女', '2013-02-19', '言語障礙 (SLI)', '第二層支援', '待補交']
+        ]
+      },
+      activity: {
+        title: '參加的活動',
+        columns: ['班別', '學號', '中文姓名', '活動名稱', '活動類別', '負責導師', '出席率', '表現評語'],
+        colWidths: [72, 72, 98, 165, 115, 98, 82, 180],
+        requiredCols: [0, 1, 2, 3],
+        demoRows: [
+          ['1A', '03', '陳子朗', '中文讀寫策略小組', '支援小組', '陳老師', '95%', '積極參與字形拆解遊戲'],
+          ['1B', '11', '林芷晴', '資優領袖培育計劃', '資優增潤', '張老師', '100%', '展現出色邏輯與領導力'],
+          ['3A', '02', '李浩然', '社交故事及情緒調節小組', '支援小組', '李姑娘', '100%', '與同儕互動明顯進步']
+        ]
+      },
+      feedback: {
+        title: '老師回饋',
+        columns: ['班別', '學號', '中文姓名', '觀察日期', '科目/場景', '課堂觀察表現', '需要關注事項', '跟進建議'],
+        colWidths: [72, 72, 98, 104, 100, 165, 150, 150],
+        requiredCols: [0, 1, 2, 5],
+        demoRows: [
+          ['1A', '03', '陳子朗', '2026-12-01', '中文科', '口頭回答流暢，理解力佳', '抄寫生字速度較慢', '提供放大字體工作紙及分段默書'],
+          ['2A', '07', '黃俊傑', '2026-12-04', '數學科', '心算能力強，樂於舉手', '轉換課堂易受聲響分心', '安排坐於前排靠近講台位置']
+        ]
+      }
+    };
+
+    // 全域狀態
+    let currentLang = 'zh';
+    let currentView = 'roster'; // 預設打開救世軍「學生名冊」頁面
+    let rosterDisplayMode = 'all'; // 'all' | 'basic' | 'sen' | 'activity' | 'feedback'
+    let activeDossierStudent = null;
+    let activeDossierTab = 'all';
+
+    // Excel 智能解析暫存狀態
+    let parsedExcelStudents = [];
+    let parsedExcelColumnMap = [];
+    let parsedExcelMeta = { fileName: '', sheetNames: [], totalCols: 0 };
+    let modalPreviewTab = 'complete';
+
+    // 試算表狀態
+    let currentCategory = 'basic';
+    let gridRowsCount = 15;
+    let gridData = [];
+    let undoStack = [];
+    let activeCell = { r: 0, c: 0 };
+    let selectionRange = { r1: 0, c1: 0, r2: 0, c2: 0 };
+    let isDraggingSelection = false;
+    let editingCell = null;
+
+    let todayTasks = [
+      { id: 1, title: '匯入並核對 2026/27 學年上學期「學生名冊 Excel」全部資料及分項紀錄', tag: '名冊管理', due: '今日 17:00', done: false },
+      { id: 2, title: '與教育心理學家及 3A 班主任檢視李浩然同學第三層支援 IEP 進度', tag: '第三層支援', due: '今日 15:30', done: true },
+      { id: 3, title: '跟進 2C 班張嘉欣同學家長補交校本言語治療同意書', tag: '家長聯繫', due: '明日', done: false },
+      { id: 4, title: '確認救世軍「多元潛能發展匯展」學生推薦名單', tag: '潛能發展', due: '週五', done: false }
+    ];
+
+    // =========================================================================
+    // 2. 初始化與導覽列渲染
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebarNav();
+      updateRosterStats();
+      renderRosterTable();
+      initGridMatrix(currentCategory, 15, false);
+      renderSpreadsheet();
+      renderTodayTasks();
+      setupGlobalGridKeyboardHandlers();
+    });
+
+    function renderSidebarNav() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const isActive = item.id === currentView;
+        const label = currentLang === 'zh' ? item.zh : item.en;
+        return `
+          <button onclick="switchMainView('${item.id}')"
+            class="w-full flex items-center gap-3 px-4 py-2.5 text-left transition relative ${
+              isActive
+                ? 'bg-[#C8102E]/20 text-white font-semibold border-l-4 border-[#C8102E]'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white border-l-4 border-transparent'
+            }">
+            <svg class="w-4 h-4 shrink-0 ${isActive ? 'text-[#FECACA]' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/>
+            </svg>
+            <span class="truncate">${label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchMainView(viewId) {
+      currentView = viewId;
+      renderSidebarNav();
+      toggleSidebar(false);
+
+      ['view-roster', 'view-import', 'view-today', 'view-placeholder'].forEach(sec => {
+        document.getElementById(sec).classList.add('hidden');
+      });
+
+      const navObj = NAV_ITEMS.find(n => n.id === viewId);
+      document.getElementById('breadcrumbSection').textContent = navObj ? navObj.zh : '系統';
+
+      if (viewId === 'roster') {
+        document.getElementById('view-roster').classList.remove('hidden');
+        document.getElementById('breadcrumbSub').textContent = '全部資料及各項資料管理';
+        updateRosterStats();
+        renderRosterTable();
+      } else if (viewId === 'import') {
+        document.getElementById('view-import').classList.remove('hidden');
+        document.getElementById('breadcrumbSub').textContent = '線上試算表工作台';
+      } else if (viewId === 'today') {
+        document.getElementById('view-today').classList.remove('hidden');
+        document.getElementById('breadcrumbSub').textContent = '每日待辦事項';
+        renderTodayTasks();
+      } else {
+        document.getElementById('view-placeholder').classList.remove('hidden');
+        document.getElementById('placeholderModuleTitle').textContent = navObj ? navObj.zh : '系統模組';
+        document.getElementById('breadcrumbSub').textContent = '模組預覽';
+      }
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobileOverlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 3. 學生名冊：全部資料與各項資料表格渲染 + 統計卡
+    // =========================================================================
+    function updateRosterStats() {
+      document.getElementById('statTotalStudents').textContent = studentRosterDB.length;
+      document.getElementById('statTier3Count').textContent = studentRosterDB.filter(s => s.sen.tier.includes('三')).length;
+      document.getElementById('statTier2Count').textContent = studentRosterDB.filter(s => s.sen.tier.includes('二')).length;
+      document.getElementById('statPendingConsent').textContent = studentRosterDB.filter(s => s.sen.consent !== '已簽署').length;
+    }
+
+    function setRosterDisplayMode(mode) {
+      rosterDisplayMode = mode;
+      ['all', 'basic', 'sen', 'activity', 'feedback'].forEach(m => {
+        const btn = document.getElementById(`rosterMode-${m}`);
+        if (m === mode) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0B2240] text-white transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderRosterTable();
+    }
+
+    function getFilteredStudents() {
+      const search = (document.getElementById('rosterSearchInput')?.value || '').toLowerCase().trim();
+      const clsFilter = document.getElementById('rosterClassFilter')?.value || 'ALL';
+      const tierFilter = document.getElementById('rosterTierFilter')?.value || 'ALL';
+      const consentFilter = document.getElementById('rosterConsentFilter')?.value || 'ALL';
+
+      return studentRosterDB.filter(s => {
+        if (clsFilter !== 'ALL' && s.basic.class !== clsFilter) return false;
+        if (tierFilter !== 'ALL' && s.sen.tier !== tierFilter) return false;
+        if (consentFilter !== 'ALL' && s.sen.consent !== consentFilter) return false;
+        if (!search) return true;
+
+        const blob = [
+          s.basic.class, s.basic.studentNo, s.basic.nameZh, s.basic.nameEn, s.basic.parentName,
+          s.sen.senTypes.join(' '), s.sen.tier, s.sen.accommodations,
+          s.activity.activities.join(' '), s.activity.supportGroups.join(' '), s.activity.therapies.join(' '),
+          s.feedback.teacherFeedback, s.feedback.focusNotes
+        ].join(' ').toLowerCase();
+        return blob.includes(search);
+      });
+    }
+
+    function renderRosterTable() {
+      const list = getFilteredStudents();
+      document.getElementById('rosterFilteredCount').textContent = list.length;
+
+      const thead = document.getElementById('rosterDynamicHead');
+      const tbody = document.getElementById('rosterTableBody');
+
+      // 依檢視維度切換表頭
+      if (rosterDisplayMode === 'all') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">班別/學號</th>
+            <th class="py-2.5 px-3">學生姓名</th>
+            <th class="py-2.5 px-3">分項① 基本資料</th>
+            <th class="py-2.5 px-3">分項② SEN 類別及支援層級</th>
+            <th class="py-2.5 px-3">分項③ 參加活動及治療</th>
+            <th class="py-2.5 px-3">分項④ 老師回饋摘要</th>
+            <th class="py-2.5 px-3 text-right">完整檔案</th>
+          </tr>
+        `;
+      } else if (rosterDisplayMode === 'basic') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">班別</th>
+            <th class="py-2.5 px-3">學號</th>
+            <th class="py-2.5 px-3">中文姓名</th>
+            <th class="py-2.5 px-3">英文姓名</th>
+            <th class="py-2.5 px-3">性別</th>
+            <th class="py-2.5 px-3">出生日期</th>
+            <th class="py-2.5 px-3">家長聯絡人</th>
+            <th class="py-2.5 px-3">聯絡電話</th>
+            <th class="py-2.5 px-3 text-right">操作</th>
+          </tr>
+        `;
+      } else if (rosterDisplayMode === 'sen') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">班別/學號</th>
+            <th class="py-2.5 px-3">中文姓名</th>
+            <th class="py-2.5 px-3">SEN / 潛能類別</th>
+            <th class="py-2.5 px-3">三層支援層級</th>
+            <th class="py-2.5 px-3">家長同意書</th>
+            <th class="py-2.5 px-3">校本學習及考試調適項目</th>
+            <th class="py-2.5 px-3 text-right">操作</th>
+          </tr>
+        `;
+      } else if (rosterDisplayMode === 'activity') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">班別/學號</th>
+            <th class="py-2.5 px-3">中文姓名</th>
+            <th class="py-2.5 px-3">課外活動</th>
+            <th class="py-2.5 px-3">支援小組訓練</th>
+            <th class="py-2.5 px-3">專業治療服務</th>
+            <th class="py-2.5 px-3">獎項 / 成就</th>
+            <th class="py-2.5 px-3 text-right">操作</th>
+          </tr>
+        `;
+      } else if (rosterDisplayMode === 'feedback') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3">班別/學號</th>
+            <th class="py-2.5 px-3">中文姓名</th>
+            <th class="py-2.5 px-3">老師課堂觀察回饋</th>
+            <th class="py-2.5 px-3">重點關注事項</th>
+            <th class="py-2.5 px-3">跟進狀態</th>
+            <th class="py-2.5 px-3 text-right">操作</th>
+          </tr>
+        `;
+      }
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">找不到符合篩選條件的學生資料</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const tierBadge = getTierBadgeHtml(s.sen.tier);
+        const consentBadge = s.sen.consent === '已簽署'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">已簽署</span>'
+          : '<span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#C8102E] border border-[#FECACA] font-semibold">待補交</span>';
+
+        const actionBtn = `
+          <button onclick="openStudentDossier('${s.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#FEF2F2] hover:bg-[#C8102E] text-[#C8102E] hover:text-white border border-[#FECACA] font-semibold transition">
+            <span>全部資料檔案</span>
+          </button>
+        `;
+
+        if (rosterDisplayMode === 'all') {
+          const allActs = [...s.activity.activities, ...s.activity.supportGroups, ...s.activity.therapies].filter(x => x && x !== '無需治療服務');
+          return `
+            <tr class="hover:bg-slate-50/90 transition align-top">
+              <td class="py-3 px-3 font-bold text-[#0B2240] whitespace-nowrap">${escapeHtml(s.basic.class)} (${escapeHtml(s.basic.studentNo)})</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <div class="font-bold text-slate-900">${escapeHtml(s.basic.nameZh)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(s.basic.nameEn)}</div>
+              </td>
+              <td class="py-3 px-3 text-slate-600">
+                <div>${escapeHtml(s.basic.gender)} · ${escapeHtml(s.basic.dob)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">家長：${escapeHtml(s.basic.parentName)}</div>
+              </td>
+              <td class="py-3 px-3 space-y-1">
+                <div class="flex flex-wrap gap-1">
+                  ${s.sen.senTypes.map(t => `<span class="px-2 py-0.5 rounded bg-slate-100 text-[#0B2240] font-semibold">${escapeHtml(t)}</span>`).join('')}
+                </div>
+                <div class="flex items-center gap-1.5">${tierBadge} ${consentBadge}</div>
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex flex-wrap gap-1 max-w-[230px]">
+                  ${allActs.slice(0, 3).map(a => `<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-100">${escapeHtml(a)}</span>`).join('')}
+                  ${allActs.length > 3 ? `<span class="text-[11px] text-slate-500">+${allActs.length - 3}項</span>` : ''}
+                </div>
+              </td>
+              <td class="py-3 px-3 text-slate-600 max-w-[230px]">
+                <div class="line-clamp-2">${escapeHtml(s.feedback.teacherFeedback)}</div>
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">${actionBtn}</td>
+            </tr>
+          `;
+        }
+
+        if (rosterDisplayMode === 'basic') {
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-2.5 px-3 font-bold text-[#0B2240]">${escapeHtml(s.basic.class)}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(s.basic.studentNo)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(s.basic.nameZh)}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(s.basic.nameEn)}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(s.basic.gender)}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(s.basic.dob)}</td>
+              <td class="py-2.5 px-3 text-slate-700">${escapeHtml(s.basic.parentName)}</td>
+              <td class="py-2.5 px-3 text-slate-600 font-mono">${escapeHtml(s.basic.parentPhone)}</td>
+              <td class="py-2.5 px-3 text-right">${actionBtn}</td>
+            </tr>
+          `;
+        }
+
+        if (rosterDisplayMode === 'sen') {
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-2.5 px-3 font-bold text-[#0B2240] whitespace-nowrap">${escapeHtml(s.basic.class)} (${escapeHtml(s.basic.studentNo)})</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(s.basic.nameZh)}</td>
+              <td class="py-2.5 px-3">${s.sen.senTypes.map(t => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-slate-100 text-[#0B2240] font-semibold">${escapeHtml(t)}</span>`).join('')}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${tierBadge}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${consentBadge}</td>
+              <td class="py-2.5 px-3 text-slate-700 max-w-[280px]">${escapeHtml(s.sen.accommodations)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">${actionBtn}</td>
+            </tr>
+          `;
+        }
+
+        if (rosterDisplayMode === 'activity') {
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-2.5 px-3 font-bold text-[#0B2240] whitespace-nowrap">${escapeHtml(s.basic.class)} (${escapeHtml(s.basic.studentNo)})</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(s.basic.nameZh)}</td>
+              <td class="py-2.5 px-3 text-slate-700">${escapeHtml(s.activity.activities.join('、') || '-')}</td>
+              <td class="py-2.5 px-3 text-blue-800 font-medium">${escapeHtml(s.activity.supportGroups.join('、') || '-')}</td>
+              <td class="py-2.5 px-3 text-emerald-800 font-medium">${escapeHtml(s.activity.therapies.join('、') || '-')}</td>
+              <td class="py-2.5 px-3 text-amber-800">${escapeHtml(s.activity.awards || '-')}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">${actionBtn}</td>
+            </tr>
+          `;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-[#0B2240] whitespace-nowrap">${escapeHtml(s.basic.class)} (${escapeHtml(s.basic.studentNo)})</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(s.basic.nameZh)}</td>
+            <td class="py-2.5 px-3 text-slate-700 max-w-[260px]">${escapeHtml(s.feedback.teacherFeedback)}</td>
+            <td class="py-2.5 px-3 text-slate-600 max-w-[220px]">${escapeHtml(s.feedback.focusNotes)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-medium">${escapeHtml(s.feedback.followUpStatus)}</span></td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getTierBadgeHtml(tier) {
+      if (tier.includes('三')) {
+        return `<span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#C8102E] border border-[#FECACA] font-bold">${escapeHtml(tier)}</span>`;
+      }
+      if (tier.includes('二')) {
+        return `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">${escapeHtml(tier)}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">${escapeHtml(tier)}</span>`;
+    }
+
+    // =========================================================================
+    // 4. 學生名冊 Excel 智能解析引擎（分辨每位學生的「全部資料」及「各項資料」）
+    // =========================================================================
+    function openRosterExcelModal() {
+      document.getElementById('rosterExcelModal').classList.remove('hidden');
+    }
+
+    function closeRosterExcelModal() {
+      document.getElementById('rosterExcelModal').classList.add('hidden');
+    }
+
+    function handleModalExcelDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-[#C8102E]', 'bg-[#FEF2F2]');
+      const file = e.dataTransfer.files[0];
+      if (file) processUploadedExcelFile(file);
+    }
+
+    function handleModalExcelFileSelect(e) {
+      const file = e.target.files[0];
+      if (file) processUploadedExcelFile(file);
+      e.target.value = '';
+    }
+
+    // 使用 SheetJS 真實讀取 .xlsx / .xls / .csv 檔案
+    function processUploadedExcelFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          parseWorkbookToStructuredStudents(workbook, file.name);
+          showToast(`成功讀取並解析 Excel 檔案「${file.name}」`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('讀取 Excel 檔案時發生錯誤，請確認檔案格式為 .xlsx / .xls / .csv', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // 一鍵模擬完整多工作表 Excel 解析（供無本機檔案時即時體驗）
+    function simulateSampleExcelParse() {
+      const wb = XLSX.utils.book_new();
+
+      // 工作表 1：學生基本資料及支援
+      const sheet1Rows = [
+        ['班別', '學號', '中文姓名', '英文姓名', '性別', '出生日期', '家長聯絡人', '聯絡電話', 'SEN 類別', '支援層級', '家長同意書', '校本調適項目', '社工跟進'],
+        ['1A', '03', '陳子朗', 'CHAN Tsz Long', '男', '2014-05-12', '讀寫障礙 (SpLD), AD/HD', '第三層支援', '已簽署', '考試加時25%、放大字體試卷', '救世軍校本駐校社工李姑娘'],
+        ['2B', '06', '何梓瑜', 'HO Tsz Yu', '女', '2013-04-18', '自閉症譜系 (ASD)', '第三層支援', '已簽署', '視覺提示時間表、安靜角落支援', '救世軍臨床心理組'],
+        ['3C', '14', '周泳詩', 'CHOW Wing Sze', '女', '2012-07-15', '讀寫障礙 (SpLD)', '第二層支援', '已簽署', '分段默書、語音輔助閱讀', '班主任定期關顧'],
+        ['4B', '09', '鄭家豪', 'CHENG Ka Ho', '男', '2011-09-22', '言語障礙 (SLI)', '第二層支援', '待補交', '口試延長作答時間', '待家長簽回同意書']
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet1Rows), '學生基本及SEN支援');
+
+      // 工作表 2：參加活動及老師回饋（同一個學生會自動合併歸納！）
+      const sheet2Rows = [
+        ['班別', '學號', '中文姓名', '參加課外活動', '支援小組', '專業治療', '獎項成就', '老師回饋', '重點關注事項', '跟進狀態'],
+        ['1A', '03', '陳子朗', 'STEAM 創科積木班', '中文讀寫策略小組; 執行功能訓練', '校本職業治療', '進步之星嘉許狀', '口頭表達流暢且富創意，分段默書後信心大增。', '抄寫黑板筆記速度較慢', '已訂立 IEP 並雙週跟進'],
+        ['2B', '06', '何梓瑜', '圖書館小管理員', '社交故事及情緒表達小組', '校本言語治療', '閱讀之星獎', '對圖書分類極具條理，能主動協助整理書架。', '轉堂時需預先提示流程', 'IEP 團隊跟進中'],
+        ['3C', '14', '周泳詩', '校園合唱團', '英文拼音及閱讀理解小組', '無需治療服務', '校際合唱節銀獎', '音樂感出色，團隊合作精神佳。', '加強英文長句閱讀理解', '進度理想'],
+        ['4B', '09', '鄭家豪', '足球校隊', '語言表達及敘事訓練小組', '校本言語治療', '學界足球賽優異獎', '球場上積極主動，小組內逐步建立表達自信。', '需跟進家長同意書簽署', '本週致電家長']
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet2Rows), '活動治療及老師回饋');
+
+      parseWorkbookToStructuredStudents(wb, '救世軍屬校_2026-27學生名冊全檔(多工作表).xlsx');
+      showToast('已解析示範 Excel 活頁簿（自動合併 2 個工作表並辨識各項資料）', 'success');
+    }
+
+    // 核心：將 SheetJS Workbook 解析為「每位學生全部資料 + 4 大分項資料」
+    function parseWorkbookToStructuredStudents(workbook, fileName) {
+      const studentMap = new Map();
+      const columnMappingSet = new Map();
+
+      // 欄位關鍵字自動分類器
+      function classifyHeader(headerText) {
+        const h = String(headerText || '').trim();
+        if (/班別|班級|class/i.test(h)) return { group: '基本資料', key: 'class', label: h };
+        if (/學號|班號|student.*no|no\b/i.test(h)) return { group: '基本資料', key: 'studentNo', label: h };
+        if (/中文姓名|學生姓名|^姓名$|name.*zh/i.test(h)) return { group: '基本資料', key: 'nameZh', label: h };
+        if (/英文姓名|english|name.*en/i.test(h)) return { group: '基本資料', key: 'nameEn', label: h };
+        if (/性別|gender|sex/i.test(h)) return { group: '基本資料', key: 'gender', label: h };
+        if (/出生|生日|dob|birth/i.test(h)) return { group: '基本資料', key: 'dob', label: h };
+        if (/家長.*姓名|家長聯絡人|監護人|parent/i.test(h)) return { group: '基本資料', key: 'parentName', label: h };
+        if (/電話|手機|聯絡號碼|phone|tel/i.test(h)) return { group: '基本資料', key: 'parentPhone', label: h };
+
+        if (/sen|類別|特殊教育|障礙|資優|潛能/i.test(h)) return { group: 'SEN及支援', key: 'senTypes', label: h };
+        if (/層級|支援級別|tier/i.test(h)) return { group: 'SEN及支援', key: 'tier', label: h };
+        if (/同意|consent/i.test(h)) return { group: 'SEN及支援', key: 'consent', label: h };
+        if (/調適|accommodation/i.test(h)) return { group: 'SEN及支援', key: 'accommodations', label: h };
+
+        if (/課外活動|參加.*活動|活動名稱|activity/i.test(h)) return { group: '活動及治療', key: 'activities', label: h };
+        if (/支援小組|小組|group/i.test(h)) return { group: '活動及治療', key: 'supportGroups', label: h };
+        if (/治療|therapy|言語|職業治療/i.test(h)) return { group: '活動及治療', key: 'therapies', label: h };
+        if (/獎|成就|比賽|award/i.test(h)) return { group: '活動及治療', key: 'awards', label: h };
+
+        if (/回饋|評語|觀察|feedback/i.test(h)) return { group: '老師回饋', key: 'teacherFeedback', label: h };
+        if (/關注|注意|focus|note/i.test(h)) return { group: '老師回饋', key: 'focusNotes', label: h };
+        if (/跟進|狀態|status/i.test(h)) return { group: '老師回饋', key: 'followUpStatus', label: h };
+
+        return { group: '自訂補充欄位', key: h, label: h };
+      }
+
+      workbook.SheetNames.forEach(sheetName => {
+        const sheet = workbook.Sheets[sheetName];
+        const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+        if (!jsonRows.length) return;
+
+        const headers = Object.keys(jsonRows[0]);
+        headers.forEach(h => {
+          if (!columnMappingSet.has(h)) {
+            columnMappingSet.set(h, { ...classifyHeader(h), sheetName });
+          }
+        });
+
+        jsonRows.forEach((rowObj, rIdx) => {
+          // 找出學生識別鍵（優先使用 班別+學號，其次中文姓名）
+          let clsVal = '', noVal = '', nameZhVal = '';
+          headers.forEach(h => {
+            const info = columnMappingSet.get(h);
+            const val = String(rowObj[h] ?? '').trim();
+            if (info.key === 'class') clsVal = val;
+            if (info.key === 'studentNo') noVal = val;
+            if (info.key === 'nameZh') nameZhVal = val;
+          });
+
+          if (!clsVal && !noVal && !nameZhVal) return;
+
+          const uniqueKey = (clsVal && noVal) ? `${clsVal}-${noVal}` : (nameZhVal || `ROW-${sheetName}-${rIdx}`);
+
+          if (!studentMap.has(uniqueKey)) {
+            studentMap.set(uniqueKey, {
+              id: uniqueKey,
+              sourceSheets: new Set(),
+              basic: { class: '', studentNo: '', nameZh: '', nameEn: '', gender: '', dob: '', parentName: '', parentPhone: '' },
+              sen: { senTypes: [], tier: '第一層支援', consent: '待補交', accommodations: '' },
+              activity: { activities: [], supportGroups: [], therapies: [], awards: '' },
+              feedback: { teacherFeedback: '', focusNotes: '', followUpStatus: '已匯入待檢視' },
+              extraFields: {}
+            });
+          }
+
+          const stu = studentMap.get(uniqueKey);
+          stu.sourceSheets.add(sheetName);
+
+          // 將該列所有欄位精準歸類至四大分項
+          headers.forEach(h => {
+            const info = columnMappingSet.get(h);
+            const rawVal = String(rowObj[h] ?? '').trim();
+            if (!rawVal) return;
+
+            if (info.group === '基本資料') {
+              stu.basic[info.key] = rawVal;
+            } else if (info.group === 'SEN及支援') {
+              if (info.key === 'senTypes') {
+                const items = rawVal.split(/[,，;；、]/).map(x => x.trim()).filter(Boolean);
+                items.forEach(it => { if (!stu.sen.senTypes.includes(it)) stu.sen.senTypes.push(it); });
+              } else {
+                stu.sen[info.key] = rawVal;
+              }
+            } else if (info.group === '活動及治療') {
+              if (['activities', 'supportGroups', 'therapies'].includes(info.key)) {
+                const items = rawVal.split(/[,，;；、]/).map(x => x.trim()).filter(Boolean);
+                items.forEach(it => { if (!stu.activity[info.key].includes(it)) stu.activity[info.key].push(it); });
+              } else {
+                stu.activity[info.key] = rawVal;
+              }
+            } else if (info.group === '老師回饋') {
+              stu.feedback[info.key] = rawVal;
+            } else {
+              stu.extraFields[info.label] = rawVal;
+            }
+          });
+        });
+      });
+
+      parsedExcelStudents = Array.from(studentMap.values()).map(s => ({
+        ...s,
+        sourceSheets: Array.from(s.sourceSheets),
+        sen: {
+          ...s.sen,
+          senTypes: s.sen.senTypes.length ? s.sen.senTypes : ['一般校本支援']
+        }
+      }));
+
+      parsedExcelColumnMap = Array.from(columnMappingSet.values());
+      parsedExcelMeta = {
+        fileName,
+        sheetNames: workbook.SheetNames,
+        totalCols: parsedExcelColumnMap.length
+      };
+
+      // 更新彈窗 UI 摘要
+      document.getElementById('excelParseResultSection').classList.remove('hidden');
+      document.getElementById('parsedFileTitle').textContent = fileName;
+      document.getElementById('parsedSheetsBadge').textContent = `已讀取 ${workbook.SheetNames.length} 個工作表 (${workbook.SheetNames.join(', ')})`;
+      document.getElementById('parsedStudentCount').textContent = `${parsedExcelStudents.length} 人`;
+      document.getElementById('parsedColumnCount').textContent = `${parsedExcelColumnMap.length} 欄`;
+
+      const importBtn = document.getElementById('executeRosterImportBtn');
+      importBtn.disabled = parsedExcelStudents.length === 0;
+      document.getElementById('modalReadyHint').textContent =
+        parsedExcelStudents.length > 0
+          ? `已為 ${parsedExcelStudents.length} 位學生歸納「全部資料」及 4 大「各項資料」`
+          : '未偵測到有效學生資料列';
+
+      setModalPreviewTab('complete');
+    }
+
+    function setModalPreviewTab(tabKey) {
+      modalPreviewTab = tabKey;
+      ['complete', 'item-basic', 'item-sen', 'item-activity', 'item-feedback', 'mapping'].forEach(t => {
+        const btn = document.getElementById(`modalTab-${t}`);
+        if (!btn) return;
+        if (t === tabKey) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#C8102E] text-white transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderModalPreviewContent();
+    }
+
+    function renderModalPreviewContent() {
+      const container = document.getElementById('modalPreviewContentArea');
+      if (!parsedExcelStudents.length) {
+        container.innerHTML = `<div class="bg-white p-6 rounded-xl text-center text-xs text-slate-500">尚未載入任何學生紀錄</div>`;
+        return;
+      }
+
+      // 模式 A：每位學生「全部資料」完整卡片檢視
+      if (modalPreviewTab === 'complete') {
+        container.innerHTML = parsedExcelStudents.map((stu, idx) => {
+          const isComplete = stu.basic.class && stu.basic.studentNo && stu.basic.nameZh;
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+              <!-- 學生卡片標頭 -->
+              <div class="bg-[#0B2240]/5 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-[#0B2240] text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                  <span class="font-bold text-sm text-[#0B2240]">${escapeHtml(stu.basic.nameZh || '未命名')}</span>
+                  <span class="text-xs text-slate-500">${escapeHtml(stu.basic.nameEn)}</span>
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-xs font-semibold text-[#0B2240]">
+                    ${escapeHtml(stu.basic.class || '?')} 班 (${escapeHtml(stu.basic.studentNo || '?')})
+                  </span>
+                  ${getTierBadgeHtml(stu.sen.tier)}
+                </div>
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="text-slate-500">來源工作表：${escapeHtml(stu.sourceSheets.join(' + '))}</span>
+                  ${isComplete
+                    ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">✓ 全部資料完整</span>'
+                    : '<span class="px-2 py-0.5 rounded bg-rose-100 text-[#C8102E] font-bold">! 缺少班別或學號</span>'}
+                </div>
+              </div>
+
+              <!-- 4 大分項網格 -->
+              <div class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
+                  <div class="font-bold text-[#0B2240] border-b border-slate-200 pb-1">① 基本個人資料</div>
+                  <div><span class="text-slate-500">性別/生日：</span>${escapeHtml(stu.basic.gender || '-')} · ${escapeHtml(stu.basic.dob || '-')}</div>
+                  <div><span class="text-slate-500">家長：</span>${escapeHtml(stu.basic.parentName || '-')}</div>
+                  <div><span class="text-slate-500">電話：</span>${escapeHtml(stu.basic.parentPhone || '-')}</div>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-[#FEF2F2]/60 border border-[#FECACA]/70 space-y-1">
+                  <div class="font-bold text-[#C8102E] border-b border-[#FECACA]/70 pb-1">② SEN 類別與支援</div>
+                  <div><span class="text-slate-500">類別：</span><strong>${escapeHtml(stu.sen.senTypes.join('、'))}</strong></div>
+                  <div><span class="text-slate-500">家長同意：</span>${escapeHtml(stu.sen.consent)}</div>
+                  <div><span class="text-slate-500">校本調適：</span>${escapeHtml(stu.sen.accommodations || '常規課堂支援')}</div>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-blue-50/50 border border-blue-100 space-y-1">
+                  <div class="font-bold text-blue-900 border-b border-blue-100 pb-1">③ 活動及治療服務</div>
+                  <div><span class="text-slate-500">活動：</span>${escapeHtml(stu.activity.activities.join('、') || '-')}</div>
+                  <div><span class="text-slate-500">支援小組：</span>${escapeHtml(stu.activity.supportGroups.join('、') || '-')}</div>
+                  <div><span class="text-slate-500">專業治療：</span>${escapeHtml(stu.activity.therapies.join('、') || '-')}</div>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-amber-50/50 border border-amber-100 space-y-1">
+                  <div class="font-bold text-amber-900 border-b border-amber-100 pb-1">④ 老師回饋與自訂欄</div>
+                  <div><span class="text-slate-500">回饋：</span>${escapeHtml(stu.feedback.teacherFeedback || '-')}</div>
+                  <div><span class="text-slate-500">關注：</span>${escapeHtml(stu.feedback.focusNotes || '-')}</div>
+                  ${Object.keys(stu.extraFields).length
+                    ? `<div class="text-[11px] text-slate-600 pt-0.5">+ 額外欄位：${Object.entries(stu.extraFields).map(([k, v]) => `${k}(${v})`).join('、')}</div>`
+                    : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      // 欄位辨識對照表
+      if (modalPreviewTab === 'mapping') {
+        container.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#0B2240] text-white">
+                <tr>
+                  <th class="py-2 px-3">原始 Excel 欄位標題</th>
+                  <th class="py-2 px-3">來源工作表</th>
+                  <th class="py-2 px-3">系統自動歸類分項</th>
+                  <th class="py-2 px-3">對應系統欄位鍵</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${parsedExcelColumnMap.map(col => `
+                  <tr>
+                    <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(col.label)}</td>
+                    <td class="py-2 px-3 text-slate-500">${escapeHtml(col.sheetName)}</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#C8102E] font-semibold">${escapeHtml(col.group)}</span></td>
+                    <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(col.key)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      // 分項① ~ ④ 明細表格檢視
+      let headHtml = '';
+      let rowsHtml = '';
+
+      if (modalPreviewTab === 'item-basic') {
+        headHtml = '<tr><th class="py-2 px-3">班別</th><th class="py-2 px-3">學號</th><th class="py-2 px-3">中文姓名</th><th class="py-2 px-3">英文姓名</th><th class="py-2 px-3">性別</th><th class="py-2 px-3">出生日期</th><th class="py-2 px-3">家長聯絡人</th><th class="py-2 px-3">電話</th></tr>';
+        rowsHtml = parsedExcelStudents.map(s => `
+          <tr>
+            <td class="py-2 px-3 font-bold">${escapeHtml(s.basic.class)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.basic.studentNo)}</td>
+            <td class="py-2 px-3 font-bold text-[#0B2240]">${escapeHtml(s.basic.nameZh)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.basic.nameEn)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.basic.gender)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.basic.dob)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.basic.parentName)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.basic.parentPhone)}</td>
+          </tr>
+        `).join('');
+      } else if (modalPreviewTab === 'item-sen') {
+        headHtml = '<tr><th class="py-2 px-3">班別/學號</th><th class="py-2 px-3">中文姓名</th><th class="py-2 px-3">SEN / 潛能類別</th><th class="py-2 px-3">支援層級</th><th class="py-2 px-3">家長同意書</th><th class="py-2 px-3">校本調適項目</th></tr>';
+        rowsHtml = parsedExcelStudents.map(s => `
+          <tr>
+            <td class="py-2 px-3 font-bold">${escapeHtml(s.basic.class)} (${escapeHtml(s.basic.studentNo)})</td>
+            <td class="py-2 px-3 font-bold text-[#0B2240]">${escapeHtml(s.basic.nameZh)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.sen.senTypes.join('、'))}</td>
+            <td class="py-2 px-3">${getTierBadgeHtml(s.sen.tier)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.sen.consent)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.sen.accommodations || '-')}</td>
+          </tr>
+        `).join('');
+      } else if (modalPreviewTab === 'item-activity') {
+        headHtml = '<tr><th class="py-2 px-3">班別/學號</th><th class="py-2 px-3">中文姓名</th><th class="py-2 px-3">課外活動</th><th class="py-2 px-3">支援小組</th><th class="py-2 px-3">專業治療</th><th class="py-2 px-3">獎項成就</th></tr>';
+        rowsHtml = parsedExcelStudents.map(s => `
+          <tr>
+            <td class="py-2 px-3 font-bold">${escapeHtml(s.basic.class)} (${escapeHtml(s.basic.studentNo)})</td>
+            <td class="py-2 px-3 font-bold text-[#0B2240]">${escapeHtml(s.basic.nameZh)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.activity.activities.join('、') || '-')}</td>
+            <td class="py-2 px-3">${escapeHtml(s.activity.supportGroups.join('、') || '-')}</td>
+            <td class="py-2 px-3">${escapeHtml(s.activity.therapies.join('、') || '-')}</td>
+            <td class="py-2 px-3">${escapeHtml(s.activity.awards || '-')}</td>
+          </tr>
+        `).join('');
+      } else {
+        headHtml = '<tr><th class="py-2 px-3">班別/學號</th><th class="py-2 px-3">中文姓名</th><th class="py-2 px-3">老師回饋</th><th class="py-2 px-3">重點關注事項</th><th class="py-2 px-3">跟進狀態</th><th class="py-2 px-3">其他自訂欄位</th></tr>';
+        rowsHtml = parsedExcelStudents.map(s => `
+          <tr>
+            <td class="py-2 px-3 font-bold">${escapeHtml(s.basic.class)} (${escapeHtml(s.basic.studentNo)})</td>
+            <td class="py-2 px-3 font-bold text-[#0B2240]">${escapeHtml(s.basic.nameZh)}</td>
+            <td class="py-2 px-3">${escapeHtml(s.feedback.teacherFeedback || '-')}</td>
+            <td class="py-2 px-3">${escapeHtml(s.feedback.focusNotes || '-')}</td>
+            <td class="py-2 px-3">${escapeHtml(s.feedback.followUpStatus || '-')}</td>
+            <td class="py-2 px-3 text-slate-500">${escapeHtml(Object.entries(s.extraFields).map(([k, v]) => `${k}: ${v}`).join('；') || '-')}</td>
+          </tr>
+        `).join('');
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#0B2240] text-white">${headHtml}</thead>
+            <tbody class="divide-y divide-slate-200">${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function commitParsedExcelToRoster() {
+      if (!parsedExcelStudents.length) return;
+      const strategy = document.getElementById('importMergeStrategy').value;
+
+      if (strategy === 'replace') {
+        studentRosterDB = parsedExcelStudents.map(s => ({
+          id: s.id,
+          basic: { ...s.basic },
+          sen: { ...s.sen },
+          activity: { ...s.activity },
+          feedback: { ...s.feedback },
+          extraFields: { ...s.extraFields }
+        }));
+      } else {
+        parsedExcelStudents.forEach(incoming => {
+          const idx = studentRosterDB.findIndex(
+            existing => existing.basic.class === incoming.basic.class && existing.basic.studentNo === incoming.basic.studentNo
+          );
+          const cleanRecord = {
+            id: incoming.id,
+            basic: { ...incoming.basic },
+            sen: { ...incoming.sen },
+            activity: { ...incoming.activity },
+            feedback: { ...incoming.feedback },
+            extraFields: { ...incoming.extraFields }
+          };
+          if (idx >= 0) {
+            studentRosterDB[idx] = cleanRecord;
+          } else {
+            studentRosterDB.unshift(cleanRecord);
+          }
+        });
+      }
+
+      closeRosterExcelModal();
+      switchMainView('roster');
+      updateRosterStats();
+      renderRosterTable();
+      showToast(`已成功將 ${parsedExcelStudents.length} 位學生的「全部資料」及「各項資料」寫入學生名冊！`, 'success');
+    }
+
+    // =========================================================================
+    // 5. Excel 範本下載與多工作表完整名冊匯出 (.xlsx)
+    // =========================================================================
+    function downloadRichRosterTemplateXlsx() {
+      const wb = XLSX.utils.book_new();
+      const headers = [
+        '班別', '學號', '中文姓名', '英文姓名', '性別', '出生日期', '家長聯絡人', '聯絡電話',
+        'SEN 類別', '支援層級', '家長同意書', '校本調適項目',
+        '參加課外活動', '支援小組', '專業治療', '獎項成就',
+        '老師回饋', '重點關注事項', '跟進狀態'
+      ];
+      const rows = [
+        headers,
+        [
+          '1A', '03', '陳子朗', 'CHAN Tsz Long', '男', '2014-05-12', '陳大文先生', '9123 4567',
+          '讀寫障礙 (SpLD), AD/HD', '第三層支援', '已簽署', '考試加時25%、放大字體試卷',
+          'STEAM 創科積木班', '中文讀寫策略小組; 執行功能訓練小組', '校本職業治療', '進步之星嘉許狀',
+          '口頭表達流暢且富創意，分段默書後信心明顯提升。', '抄寫黑板筆記速度較慢', '已訂立 IEP 並每雙週跟進'
+        ],
+        [
+          '2B', '08', '林芷晴', 'LAM Tsz Ching', '女', '2013-08-23', '林太', '9876 5432',
+          '多元潛能 / 資優 (Gifted)', '第一層支援', '已簽署', '跨學科高階思維延伸任務',
+          '英文辯論隊', '資優領袖培育計劃', '無需治療服務', '全港英語演講優異獎',
+          '邏輯分析與領導才能突出，樂於協助同儕解難。', '鼓勵參與校外創科比賽', '已推薦參加救世軍青年領袖營'
+        ]
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, '學生名冊全部資料');
+      XLSX.writeFile(wb, '救世軍_學生名冊匯入範本_2026-27.xlsx');
+      showToast('已下載「救世軍_學生名冊匯入範本_2026-27.xlsx」', 'success');
+    }
+
+    function exportCompleteRosterXlsx() {
+      const wb = XLSX.utils.book_new();
+
+      // 分頁 1：全部資料總表
+      const allSheetData = studentRosterDB.map(s => ({
+        '班別': s.basic.class,
+        '學號': s.basic.studentNo,
+        '中文姓名': s.basic.nameZh,
+        '英文姓名': s.basic.nameEn,
+        '性別': s.basic.gender,
+        '出生日期': s.basic.dob,
+        '家長聯絡人': s.basic.parentName,
+        '聯絡電話': s.basic.parentPhone,
+        'SEN 類別': s.sen.senTypes.join('、'),
+        '支援層級': s.sen.tier,
+        '家長同意書': s.sen.consent,
+        '校本調適項目': s.sen.accommodations,
+        '參加課外活動': s.activity.activities.join('、'),
+        '支援小組': s.activity.supportGroups.join('、'),
+        '專業治療': s.activity.therapies.join('、'),
+        '獎項成就': s.activity.awards,
+        '老師回饋': s.feedback.teacherFeedback,
+        '重點關注事項': s.feedback.focusNotes,
+        '跟進狀態': s.feedback.followUpStatus
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allSheetData), '全部資料總表');
+
+      // 分頁 2：分項① 基本資料
+      const basicSheet = studentRosterDB.map(s => ({
+        '班別': s.basic.class, '學號': s.basic.studentNo, '中文姓名': s.basic.nameZh,
+        '英文姓名': s.basic.nameEn, '性別': s.basic.gender, '出生日期': s.basic.dob,
+        '家長聯絡人': s.basic.parentName, '聯絡電話': s.basic.parentPhone
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(basicSheet), '分項1_基本個人資料');
+
+      // 分頁 3：分項② SEN及校本調適
+      const senSheet = studentRosterDB.map(s => ({
+        '班別': s.basic.class, '學號': s.basic.studentNo, '中文姓名': s.basic.nameZh,
+        'SEN類別': s.sen.senTypes.join('、'), '支援層級': s.sen.tier,
+        '家長同意書': s.sen.consent, '校本調適項目': s.sen.accommodations
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(senSheet), '分項2_SEN及校本調適');
+
+      // 分頁 4：分項③ 活動及治療
+      const actSheet = studentRosterDB.map(s => ({
+        '班別': s.basic.class, '學號': s.basic.studentNo, '中文姓名': s.basic.nameZh,
+        '課外活動': s.activity.activities.join('、'), '支援小組': s.activity.supportGroups.join('、'),
+        '專業治療': s.activity.therapies.join('、'), '獎項成就': s.activity.awards
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(actSheet), '分項3_活動及治療');
+
+      // 分頁 5：分項④ 老師回饋
+      const fbSheet = studentRosterDB.map(s => ({
+        '班別': s.basic.class, '學號': s.basic.studentNo, '中文姓名': s.basic.nameZh,
+        '老師回饋': s.feedback.teacherFeedback, '重點關注事項': s.feedback.focusNotes, '跟進狀態': s.feedback.followUpStatus
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fbSheet), '分項4_老師回饋');
+
+      XLSX.writeFile(wb, '救世軍_學生名冊全部及各項資料_2026-27.xlsx');
+      showToast('已匯出包含「全部資料總表」及 4 大分項工作表的 Excel 檔案！', 'success');
+    }
+
+    // =========================================================================
+    // 6. 單一學生完整檔案側邊抽屜（檢視全部資料與各項資料）
+    // =========================================================================
+    function openStudentDossier(studentId) {
+      const stu = studentRosterDB.find(s => s.id === studentId);
+      if (!stu) return;
+      activeDossierStudent = stu;
+      activeDossierTab = 'all';
+
+      document.getElementById('dossierAvatar').textContent = (stu.basic.nameZh || '學').charAt(0);
+      document.getElementById('dossierStudentName').textContent = stu.basic.nameZh;
+      document.getElementById('dossierClassBadge').textContent = `${stu.basic.class} (${stu.basic.studentNo})`;
+      document.getElementById('dossierTierBadge').textContent = stu.sen.tier;
+      document.getElementById('dossierStudentSub').textContent = `${stu.basic.nameEn || ''} · 救世軍屬校學生支援個人檔案`;
+
+      setDossierTab('all');
+      document.getElementById('studentDossierDrawer').classList.remove('hidden');
+    }
+
+    function closeStudentDossier() {
+      document.getElementById('studentDossierDrawer').classList.add('hidden');
+    }
+
+    function setDossierTab(tab) {
+      activeDossierTab = tab;
+      ['all', 'basic', 'sen', 'activity', 'feedback'].forEach(t => {
+        const btn = document.getElementById(`dossierTab-${t}`);
+        if (t === tab) {
+          btn.className = 'px-3 py-1 rounded-md text-xs font-bold bg-[#C8102E] text-white';
+        } else {
+          btn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+        }
+      });
+      renderDossierBody();
+    }
+
+    function renderDossierBody() {
+      const s = activeDossierStudent;
+      if (!s) return;
+      const body = document.getElementById('dossierBodyContent');
+
+      const secBasic = `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+          <div class="font-bold text-sm text-[#0B2240] border-b border-slate-100 pb-1.5">分項① 基本個人資料</div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div><span class="text-slate-500">班別及學號：</span><strong>${escapeHtml(s.basic.class)} 班 (${escapeHtml(s.basic.studentNo)})</strong></div>
+            <div><span class="text-slate-500">性別：</span><strong>${escapeHtml(s.basic.gender)}</strong></div>
+            <div><span class="text-slate-500">中文姓名：</span><strong>${escapeHtml(s.basic.nameZh)}</strong></div>
+            <div><span class="text-slate-500">英文姓名：</span><strong>${escapeHtml(s.basic.nameEn || '-')}</strong></div>
+            <div><span class="text-slate-500">出生日期：</span><strong>${escapeHtml(s.basic.dob || '-')}</strong></div>
+            <div><span class="text-slate-500">家長聯絡人：</span><strong>${escapeHtml(s.basic.parentName || '-')}</strong></div>
+            <div class="col-span-2"><span class="text-slate-500">聯絡電話：</span><strong>${escapeHtml(s.basic.parentPhone || '-')}</strong></div>
+          </div>
+        </div>
+      `;
+
+      const secSen = `
+        <div class="bg-[#FEF2F2]/40 rounded-xl border border-[#FECACA] p-4 space-y-2">
+          <div class="font-bold text-sm text-[#C8102E] border-b border-[#FECACA]/70 pb-1.5">分項② SEN 類別與校本調適支援</div>
+          <div class="space-y-2 pt-1">
+            <div><span class="text-slate-500">SEN / 潛能類別：</span><strong>${escapeHtml(s.sen.senTypes.join('、'))}</strong></div>
+            <div><span class="text-slate-500">支援層級：</span>${getTierBadgeHtml(s.sen.tier)}</div>
+            <div><span class="text-slate-500">家長同意書狀態：</span><strong>${escapeHtml(s.sen.consent)}</strong></div>
+            <div><span class="text-slate-500">校本學習及考試調適：</span><p class="mt-1 p-2.5 bg-white rounded-lg border border-slate-200 text-slate-800">${escapeHtml(s.sen.accommodations || '常規課堂支援')}</p></div>
+          </div>
+        </div>
+      `;
+
+      const secActivity = `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+          <div class="font-bold text-sm text-[#0B2240] border-b border-slate-100 pb-1.5">分項③ 參加活動及專業治療服務</div>
+          <div class="space-y-2 pt-1">
+            <div><span class="text-slate-500">參加課外活動：</span><strong>${escapeHtml(s.activity.activities.join('、') || '暫無')}</strong></div>
+            <div><span class="text-slate-500">校本支援小組：</span><strong class="text-blue-800">${escapeHtml(s.activity.supportGroups.join('、') || '暫無')}</strong></div>
+            <div><span class="text-slate-500">專業治療服務：</span><strong class="text-emerald-800">${escapeHtml(s.activity.therapies.join('、') || '暫無')}</strong></div>
+            <div><span class="text-slate-500">比賽獎項及成就：</span><strong>${escapeHtml(s.activity.awards || '暫無')}</strong></div>
+          </div>
+        </div>
+      `;
+
+      const secFeedback = `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+          <div class="font-bold text-sm text-[#0B2240] border-b border-slate-100 pb-1.5">分項④ 老師回饋與跟進事項</div>
+          <div class="space-y-2 pt-1">
+            <div><span class="text-slate-500">課堂觀察回饋：</span><p class="mt-1 p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-slate-800">${escapeHtml(s.feedback.teacherFeedback || '暫無紀錄')}</p></div>
+            <div><span class="text-slate-500">重點關注事項：</span><p class="mt-1 p-2.5 bg-amber-50/70 rounded-lg border border-amber-200 text-amber-950">${escapeHtml(s.feedback.focusNotes || '暫無')}</p></div>
+            <div><span class="text-slate-500">目前跟進狀態：</span><strong>${escapeHtml(s.feedback.followUpStatus)}</strong></div>
+            ${Object.keys(s.extraFields || {}).length ? `
+              <div class="pt-1">
+                <span class="text-slate-500">Excel 額外匯入欄位：</span>
+                <div class="mt-1 p-2 bg-slate-50 rounded border border-slate-200">
+                  ${Object.entries(s.extraFields).map(([k, v]) => `<div><strong>${escapeHtml(k)}：</strong>${escapeHtml(v)}</div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      if (activeDossierTab === 'all') body.innerHTML = secBasic + secSen + secActivity + secFeedback;
+      else if (activeDossierTab === 'basic') body.innerHTML = secBasic;
+      else if (activeDossierTab === 'sen') body.innerHTML = secSen;
+      else if (activeDossierTab === 'activity') body.innerHTML = secActivity;
+      else body.innerHTML = secFeedback;
+    }
+
+    function exportSingleStudentXlsx() {
+      const s = activeDossierStudent;
+      if (!s) return;
+      const wb = XLSX.utils.book_new();
+      const rows = [
+        ['資料分項', '欄位名稱', '內容'],
+        ['基本個人資料', '班別及學號', `${s.basic.class} (${s.basic.studentNo})`],
+        ['基本個人資料', '中文姓名', s.basic.nameZh],
+        ['基本個人資料', '英文姓名', s.basic.nameEn],
+        ['基本個人資料', '性別 / 出生日期', `${s.basic.gender} / ${s.basic.dob}`],
+        ['基本個人資料', '家長及電話', `${s.basic.parentName} (${s.basic.parentPhone})`],
+        ['SEN及校本調適', 'SEN / 潛能類別', s.sen.senTypes.join('、')],
+        ['SEN及校本調適', '支援層級', s.sen.tier],
+        ['SEN及校本調適', '家長同意書', s.sen.consent],
+        ['SEN及校本調適', '校本調適項目', s.sen.accommodations],
+        ['活動及治療服務', '參加課外活動', s.activity.activities.join('、')],
+        ['活動及治療服務', '支援小組', s.activity.supportGroups.join('、')],
+        ['活動及治療服務', '專業治療', s.activity.therapies.join('、')],
+        ['老師回饋與跟進', '老師回饋', s.feedback.teacherFeedback],
+        ['老師回饋與跟進', '重點關注事項', s.feedback.focusNotes]
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), `${s.basic.nameZh}_全部資料`);
+      XLSX.writeFile(wb, `救世軍學生檔案_${s.basic.class}_${s.basic.nameZh}.xlsx`);
+      showToast(`已匯出「${s.basic.nameZh}」個人完整資料 Excel`, 'success');
+    }
+
+    // 新增單一學生彈窗邏輯
+    function openAddSingleStudentModal() {
+      document.getElementById('addStudentModal').classList.remove('hidden');
+    }
+    function closeAddSingleStudentModal() {
+      document.getElementById('addStudentModal').classList.add('hidden');
+    }
+    function saveSingleNewStudent() {
+      const cls = document.getElementById('newStuClass').value.trim();
+      const no = document.getElementById('newStuNo').value.trim();
+      const nameZh = document.getElementById('newStuNameZh').value.trim();
+      if (!cls || !no || !nameZh) {
+        showToast('請填寫班別、學號及中文姓名', 'error');
+        return;
+      }
+      const newRecord = {
+        id: `${cls}-${no}`,
+        basic: {
+          class: cls,
+          studentNo: no,
+          nameZh,
+          nameEn: document.getElementById('newStuNameEn').value.trim() || '-',
+          gender: '男',
+          dob: '2014-01-01',
+          parentName: '家長',
+          parentPhone: '-'
+        },
+        sen: {
+          senTypes: [document.getElementById('newStuSen').value.trim() || '校本觀察支援'],
+          tier: document.getElementById('newStuTier').value,
+          consent: '已簽署',
+          accommodations: '常規課堂調適'
+        },
+        activity: {
+          activities: [document.getElementById('newStuActivities').value.trim() || '校本支援小組'],
+          supportGroups: [],
+          therapies: [],
+          awards: '-'
+        },
+        feedback: {
+          teacherFeedback: document.getElementById('newStuFeedback').value.trim() || '新建立檔案，持續觀察中。',
+          focusNotes: '-',
+          followUpStatus: '已建檔'
+        },
+        extraFields: {}
+      };
+      studentRosterDB.unshift(newRecord);
+      closeAddSingleStudentModal();
+      updateRosterStats();
+      renderRosterTable();
+      showToast(`已新增學生「${nameZh}」至名冊`, 'success');
+    }
+
+    // =========================================================================
+    // 7. 原有「匯入資料」類 Excel 試算表工作台邏輯
+    // =========================================================================
+    function selectImportCategory(catKey) {
+      currentCategory = catKey;
+      document.getElementById('worksheetSelect').value = catKey;
+      ['basic', 'activity', 'feedback'].forEach(key => {
+        const card = document.getElementById(`catCard-${key}`);
+        const iconBox = card.querySelector('div');
+        if (key === catKey) {
+          card.className = 'text-left p-3.5 rounded-xl border-2 border-[#C8102E] bg-[#FEF2F2] transition flex items-start gap-3 shadow-xs';
+          iconBox.className = 'w-9 h-9 rounded-lg bg-[#C8102E] text-white flex items-center justify-center shrink-0 mt-0.5';
+        } else {
+          card.className = 'text-left p-3.5 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#C8102E]/50 transition flex items-start gap-3';
+          iconBox.className = 'w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5';
+        }
+      });
+      undoStack = [];
+      initGridMatrix(catKey, 15, false);
+      activeCell = { r: 0, c: 0 };
+      selectionRange = { r1: 0, c1: 0, r2: 0, c2: 0 };
+      renderSpreadsheet();
+      goToImportStep(1);
+    }
+
+    function handleWorksheetChange(val) {
+      selectImportCategory(val);
+    }
+
+    function loadDemoWorkbookIntoGrid() {
+      pushUndoSnapshot();
+      initGridMatrix(currentCategory, 15, true);
+      activeCell = { r: 0, c: 0 };
+      selectionRange = { r1: 0, c1: 0, r2: 0, c2: 0 };
+      renderSpreadsheet();
+      showToast(`已載入「${CATEGORY_CONFIGS[currentCategory].title}」示範資料`, 'success');
+    }
+
+    function handleGridExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('loadedFileName').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const csvText = XLSX.utils.sheet_to_csv(firstSheet);
+        parsePastedTextIntoGrid(csvText, 0, 0);
+        renderSpreadsheet();
+        goToImportStep(2);
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function toggleSenReferencePanel() {
+      const panel = document.getElementById('senReferencePanel');
+      const btnText = document.getElementById('toggleRefBtnText');
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isHidden);
+      btnText.textContent = isHidden ? '隱藏類別及支援層級' : '顯示類別及支援層級';
+    }
+
+    function initGridMatrix(catKey, rows, fillDemo) {
+      const cfg = CATEGORY_CONFIGS[catKey];
+      const cols = cfg.columns.length;
+      gridRowsCount = rows;
+      gridData = Array.from({ length: rows }, (_, rIdx) => {
+        if (fillDemo && cfg.demoRows[rIdx]) return [...cfg.demoRows[rIdx]];
+        return Array(cols).fill('');
+      });
+    }
+
+    function getExcelColLetter(index) {
+      let letter = '';
+      let temp = index;
+      while (temp >= 0) {
+        letter = String.fromCharCode((temp % 26) + 65) + letter;
+        temp = Math.floor(temp / 26) - 1;
+      }
+      return letter;
+    }
+
+    function renderSpreadsheet() {
+      const table = document.getElementById('excelGridTable');
+      const cfg = CATEGORY_CONFIGS[currentCategory];
+      const cols = cfg.columns;
+
+      let theadHtml = `
+        <thead>
+          <tr class="h-6 text-[11px] font-semibold text-slate-500">
+            <th class="excel-row-header border-b border-slate-300 bg-slate-100"></th>
+            ${cols.map((_, cIdx) => `
+              <th style="width: ${cfg.colWidths[cIdx] || 110}px; min-width: ${cfg.colWidths[cIdx] || 110}px;"
+                  class="text-center font-medium bg-[#F1F5F9] border-b border-slate-300">
+                ${getExcelColLetter(cIdx)}
+              </th>
+            `).join('')}
+          </tr>
+          <tr class="h-8 text-xs font-bold text-[#0B2240]">
+            <th class="excel-row-header bg-[#E2E8F0]/70 font-semibold text-slate-600">1</th>
+            ${cols.map(colName => `<th class="px-2 text-left bg-[#F8FAFC] border-b-2 border-slate-300 truncate">${colName}</th>`).join('')}
+          </tr>
+        </thead>
+      `;
+
+      const minR = Math.min(selectionRange.r1, selectionRange.r2);
+      const maxR = Math.max(selectionRange.r1, selectionRange.r2);
+      const minC = Math.min(selectionRange.c1, selectionRange.c2);
+      const maxC = Math.max(selectionRange.c1, selectionRange.c2);
+
+      let tbodyHtml = '<tbody>';
+      for (let r = 0; r < gridRowsCount; r++) {
+        tbodyHtml += `<tr><td class="excel-row-header font-normal">${r + 2}</td>`;
+        for (let c = 0; c < cols.length; c++) {
+          const isActive = activeCell.r === r && activeCell.c === c;
+          const inRange = r >= minR && r <= maxR && c >= minC && c <= maxC;
+          const val = gridData[r][c] || '';
+          tbodyHtml += `
+            <td data-r="${r}" data-c="${c}"
+                onmousedown="handleCellMouseDown(event, ${r}, ${c})"
+                onmouseenter="handleCellMouseEnter(${r}, ${c})"
+                ondblclick="startEditingCell(${r}, ${c})"
+                class="excel-cell ${inRange ? 'in-range' : ''} ${isActive ? 'active-cell' : ''}">
+              ${escapeHtml(val)}
+            </td>
+          `;
+        }
+        tbodyHtml += '</tr>';
+      }
+      tbodyHtml += '</tbody>';
+      table.innerHTML = theadHtml + tbodyHtml;
+
+      const colLetter = getExcelColLetter(activeCell.c);
+      const colTitle = cfg.columns[activeCell.c] || '';
+      document.getElementById('gridSelectionStatus').textContent =
+        `目前選取儲存格：${colLetter}${activeCell.r + 2}（資料第 ${activeCell.r + 1} 列，${colTitle}）`;
+      const nonEmptyRows = gridData.filter(row => row.some(cell => cell.trim() !== '')).length;
+      document.getElementById('gridFilledCount').textContent = `已填寫資料列數：${nonEmptyRows} 列`;
+    }
+
+    function handleCellMouseDown(e, r, c) {
+      if (editingCell && (editingCell.r !== r || editingCell.c !== c)) commitCellEdit();
+      if (editingCell && editingCell.r === r && editingCell.c === c) return;
+      isDraggingSelection = true;
+      if (e.shiftKey) {
+        selectionRange.r2 = r;
+        selectionRange.c2 = c;
+      } else {
+        activeCell = { r, c };
+        selectionRange = { r1: r, c1: c, r2: r, c2: c };
+      }
+      renderSpreadsheet();
+      document.getElementById('spreadsheetWrapper').focus({ preventScroll: true });
+    }
+
+    function handleCellMouseEnter(r, c) {
+      if (!isDraggingSelection) return;
+      selectionRange.r2 = r;
+      selectionRange.c2 = c;
+      renderSpreadsheet();
+    }
+
+    window.addEventListener('mouseup', () => { isDraggingSelection = false; });
+
+    function startEditingCell(r, c, initialChar = null) {
+      const cellEl = document.querySelector(`td.excel-cell[data-r="${r}"][data-c="${c}"]`);
+      if (!cellEl) return;
+      editingCell = { r, c };
+      const currentVal = initialChar !== null ? initialChar : (gridData[r][c] || '');
+      cellEl.innerHTML = `<input id="activeCellEditor" type="text" class="excel-cell-input" value="${escapeHtml(currentVal)}" />`;
+      const input = document.getElementById('activeCellEditor');
+      input.focus();
+      if (initialChar === null) input.select();
+      else input.setSelectionRange(input.value.length, input.value.length);
+
+      input.addEventListener('blur', () => commitCellEdit());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); commitCellEdit(); moveActiveCell(1, 0); }
+        else if (e.key === 'Tab') { e.preventDefault(); commitCellEdit(); moveActiveCell(0, e.shiftKey ? -1 : 1); }
+        else if (e.key === 'Escape') { editingCell = null; renderSpreadsheet(); document.getElementById('spreadsheetWrapper').focus({ preventScroll: true }); }
+      });
+    }
+
+    function commitCellEdit() {
+      if (!editingCell) return;
+      const input = document.getElementById('activeCellEditor');
+      if (input && gridData[editingCell.r][editingCell.c] !== input.value) {
+        pushUndoSnapshot();
+        gridData[editingCell.r][editingCell.c] = input.value;
+      }
+      editingCell = null;
+      renderSpreadsheet();
+    }
+
+    function moveActiveCell(dRow, dCol) {
+      const maxR = gridRowsCount - 1;
+      const maxC = CATEGORY_CONFIGS[currentCategory].columns.length - 1;
+      const nextR = Math.max(0, Math.min(maxR, activeCell.r + dRow));
+      const nextC = Math.max(0, Math.min(maxC, activeCell.c + dCol));
+      activeCell = { r: nextR, c: nextC };
+      selectionRange = { r1: nextR, c1: nextC, r2: nextR, c2: nextC };
+      renderSpreadsheet();
+      document.getElementById('spreadsheetWrapper').focus({ preventScroll: true });
+    }
+
+    function setupGlobalGridKeyboardHandlers() {
+      const wrapper = document.getElementById('spreadsheetWrapper');
+      wrapper.addEventListener('keydown', (e) => {
+        if (editingCell) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLastGridChange(); return; }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') { e.preventDefault(); copySelectedRangeToClipboard(); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); moveActiveCell(-1, 0); return; }
+        if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); moveActiveCell(1, 0); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); moveActiveCell(0, -1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); moveActiveCell(0, 1); return; }
+        if (e.key === 'Tab') { e.preventDefault(); moveActiveCell(0, e.shiftKey ? -1 : 1); return; }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          pushUndoSnapshot();
+          const minR = Math.min(selectionRange.r1, selectionRange.r2);
+          const maxR = Math.max(selectionRange.r1, selectionRange.r2);
+          const minC = Math.min(selectionRange.c1, selectionRange.c2);
+          const maxC = Math.max(selectionRange.c1, selectionRange.c2);
+          for (let r = minR; r <= maxR; r++) for (let c = minC; c <= maxC; c++) gridData[r][c] = '';
+          renderSpreadsheet();
+          return;
+        }
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          startEditingCell(activeCell.r, activeCell.c, e.key);
+        }
+      });
+
+      wrapper.addEventListener('paste', (e) => {
+        if (editingCell) return;
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (!text) return;
+        pushUndoSnapshot();
+        const pastedCount = parsePastedTextIntoGrid(text, activeCell.r, activeCell.c);
+        renderSpreadsheet();
+        showToast(`已從剪貼簿貼上 ${pastedCount} 列資料`, 'success');
+      });
+    }
+
+    function parsePastedTextIntoGrid(rawText, startR, startC) {
+      const cfg = CATEGORY_CONFIGS[currentCategory];
+      const lines = rawText.replace(/\r\n/g, '\n').split('\n').filter(line => line.trim() !== '');
+      if (!lines.length) return 0;
+      const parsedRows = lines.map(line => line.includes('\t') ? line.split('\t') : line.split(','));
+      let headerMapping = null;
+      const firstRowCleaned = parsedRows[0].map(h => h.replace(/^"|"$/g, '').trim());
+      if (firstRowCleaned.filter(h => cfg.columns.includes(h)).length >= 2) {
+        headerMapping = firstRowCleaned.map(h => cfg.columns.indexOf(h));
+        parsedRows.shift();
+      }
+      if (startR + parsedRows.length > gridRowsCount) addMoreRows(startR + parsedRows.length - gridRowsCount, false);
+      parsedRows.forEach((rowCells, rOffset) => {
+        rowCells.forEach((rawVal, cOffset) => {
+          const cleanVal = rawVal.replace(/^"|"$/g, '').trim();
+          const targetC = headerMapping ? headerMapping[cOffset] : (startC + cOffset);
+          if (targetC !== undefined && targetC >= 0 && targetC < cfg.columns.length) {
+            gridData[startR + rOffset][targetC] = cleanVal;
+          }
+        });
+      });
+      return parsedRows.length;
+    }
+
+    function copySelectedRangeToClipboard() {
+      const minR = Math.min(selectionRange.r1, selectionRange.r2);
+      const maxR = Math.max(selectionRange.r1, selectionRange.r2);
+      const minC = Math.min(selectionRange.c1, selectionRange.c2);
+      const maxC = Math.max(selectionRange.c1, selectionRange.c2);
+      const lines = [];
+      for (let r = minR; r <= maxR; r++) {
+        const rowVals = [];
+        for (let c = minC; c <= maxC; c++) rowVals.push(gridData[r][c] || '');
+        lines.push(rowVals.join('\t'));
+      }
+      const tempArea = document.createElement('textarea');
+      tempArea.value = lines.join('\n');
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('已複製選取儲存格內容', 'info');
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(gridData.map(row => [...row]));
+      if (undoStack.length > 25) undoStack.shift();
+    }
+
+    function undoLastGridChange() {
+      if (!undoStack.length) { showToast('沒有可復原的步驟', 'info'); return; }
+      gridData = undoStack.pop();
+      gridRowsCount = gridData.length;
+      renderSpreadsheet();
+      showToast('已復原上一步變更', 'info');
+    }
+
+    function addMoreRows(count = 5, reRender = true) {
+      const cols = CATEGORY_CONFIGS[currentCategory].columns.length;
+      for (let i = 0; i < count; i++) gridData.push(Array(cols).fill(''));
+      gridRowsCount += count;
+      if (reRender) { renderSpreadsheet(); showToast(`已新增 ${count} 列空白儲存格`, 'info'); }
+    }
+
+    function clearGridData() {
+      pushUndoSnapshot();
+      initGridMatrix(currentCategory, 15, false);
+      activeCell = { r: 0, c: 0 };
+      selectionRange = { r1: 0, c1: 0, r2: 0, c2: 0 };
+      renderSpreadsheet();
+      showToast('已清空表格內容', 'info');
+    }
+
+    function goToImportStep(step) {
+      commitCellEdit();
+      if (step === 2) {
+        const rows = gridData.map((r, i) => ({ rowIndex: i + 2, cells: r })).filter(x => x.cells.some(c => c.trim() !== ''));
+        if (!rows.length) { showToast('表格目前為空，請先輸入資料或按「填入示範資料」', 'error'); return; }
+        const cfg = CATEGORY_CONFIGS[currentCategory];
+        document.getElementById('previewTableHead').innerHTML = `<tr><th class="py-2 px-3">列號</th>${cfg.columns.map(c => `<th class="py-2 px-3">${c}</th>`).join('')}</tr>`;
+        document.getElementById('previewTableBody').innerHTML = rows.map(item => `
+          <tr><td class="py-2 px-3 text-slate-500">第 ${item.rowIndex} 列</td>${item.cells.map(v => `<td class="py-2 px-3">${escapeHtml(v)}</td>`).join('')}</tr>
+        `).join('');
+        document.getElementById('validationSummaryBadges').innerHTML = `<span class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">可匯入：${rows.length} 筆</span>`;
+      }
+      document.getElementById('importStep1Panel').classList.toggle('hidden', step !== 1);
+      document.getElementById('importStep2Panel').classList.toggle('hidden', step !== 2);
+      document.getElementById('importStep3Panel').classList.toggle('hidden', step !== 3);
+    }
+
+    function confirmAndExecuteGridImport() {
+      const rows = gridData.filter(r => r.some(c => c.trim() !== ''));
+      if (currentCategory === 'basic') {
+        rows.forEach(([cls, no, nameZh, nameEn, gender, dob, senType, tier, consent]) => {
+          if (!cls || !no || !nameZh) return;
+          const idx = studentRosterDB.findIndex(s => s.basic.class === cls && s.basic.studentNo === no);
+          const rec = {
+            id: `${cls}-${no}`,
+            basic: { class: cls, studentNo: no, nameZh, nameEn: nameEn || '-', gender: gender || '-', dob: dob || '-', parentName: '家長', parentPhone: '-' },
+            sen: { senTypes: [senType || '校本支援'], tier: tier || '第一層支援', consent: consent || '已簽署', accommodations: '常規課堂調適' },
+            activity: { activities: [], supportGroups: [], therapies: [], awards: '-' },
+            feedback: { teacherFeedback: '由試算表工作台匯入。', focusNotes: '-', followUpStatus: '已建檔' },
+            extraFields: {}
+          };
+          if (idx >= 0) studentRosterDB[idx] = rec;
+          else studentRosterDB.unshift(rec);
+        });
+      }
+      document.getElementById('importCompleteSummaryText').textContent = `已成功匯入 ${rows.length} 筆資料至救世軍學生支援工作室。`;
+      goToImportStep(3);
+      showToast(`成功匯入 ${rows.length} 筆資料！`, 'success');
+    }
+
+    function resetImportWizard() {
+      clearGridData();
+      goToImportStep(1);
+    }
+
+    // =========================================================================
+    // 8. 今日工作與共用工具函式
+    // =========================================================================
+    function renderTodayTasks() {
+      const container = document.getElementById('todayTasksList');
+      container.innerHTML = todayTasks.map(task => `
+        <div onclick="toggleTaskDone(${task.id})" class="py-3 px-2 flex items-center justify-between gap-3 hover:bg-slate-50 cursor-pointer rounded transition">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${task.done ? 'checked' : ''} class="w-4 h-4 rounded accent-[#C8102E] pointer-events-none" />
+            <span class="${task.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(task.title)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#C8102E] border border-[#FECACA] font-medium">${task.tag}</span>
+            <span class="text-slate-400">${task.due}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleTaskDone(id) {
+      const t = todayTasks.find(item => item.id === id);
+      if (t) { t.done = !t.done; renderTodayTasks(); }
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('langZhBtn').className = lang === 'zh' ? 'px-2 py-0.5 rounded bg-[#0B2240] text-white transition' : 'px-2 py-0.5 rounded text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('langEnBtn').className = lang === 'en' ? 'px-2 py-0.5 rounded bg-[#0B2240] text-white transition' : 'px-2 py-0.5 rounded text-slate-600 hover:text-slate-900 transition';
+      renderSidebarNav();
+    }
+
+    function handleYearChange(year) {
+      showToast(`已切換工作學年為 ${year} 學年`, 'info');
+    }
+
+    function toggleNotificationPopover(force) {
+      const pop = document.getElementById('notifPopover');
+      pop.classList.toggle('hidden', typeof force === 'boolean' ? !force : undefined);
+    }
+
+    function toggleHelpModal(show) {
+      document.getElementById('helpModal').classList.toggle('hidden', !show);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-emerald-800 text-white'
+        : type === 'error'
+          ? 'bg-[#C8102E] text-white'
+          : 'bg-[#0B2240] text-white';
+
+      toast.className = `${bgClass} px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2 transition-opacity duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
